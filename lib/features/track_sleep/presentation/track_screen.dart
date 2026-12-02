@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:uyku/core/providers/core_providers.dart';
 import 'package:uyku/core/router/app_router.dart';
 import 'package:uyku/core/strings/app_strings.dart';
+import 'package:uyku/core/theme/app_radius.dart';
 import 'package:uyku/core/theme/app_sizes.dart';
 import 'package:uyku/core/theme/app_spacing.dart';
 import 'package:uyku/core/theme/app_theme.dart';
@@ -16,17 +17,22 @@ import 'package:uyku/core/widgets/app_sheet.dart';
 import 'package:uyku/core/widgets/app_switch.dart';
 import 'package:uyku/core/widgets/circle_icon_button.dart';
 import 'package:uyku/core/widgets/primary_pill_button.dart';
+import 'package:uyku/core/widgets/screen_header.dart';
 import 'package:uyku/core/widgets/sleep_ring_chart.dart';
 import 'package:uyku/core/widgets/state_views.dart';
 import 'package:uyku/features/settings/domain/user_settings.dart';
 import 'package:uyku/features/settings/presentation/settings_controller.dart';
 import 'package:uyku/features/sleep_log/domain/sleep_entry.dart';
+import 'package:uyku/features/track_sleep/data/movement_recorder.dart';
+import 'package:uyku/features/track_sleep/data/sound_level_recorder.dart';
 import 'package:uyku/features/track_sleep/domain/alarm_plan.dart';
+import 'package:uyku/features/track_sleep/presentation/movement_providers.dart';
+import 'package:uyku/features/track_sleep/presentation/sound_providers.dart';
 import 'package:uyku/features/track_sleep/presentation/track_controller.dart';
 
-/// Uyku modu — her zaman koyu tema.
-// TODO(uyku): screen_brightness ile parlaklığı düşür, çıkışta geri al;
-// WakelockPlus değerlendirilecek.
+/// Uyku modu — her zaman koyu tema. Hareket takibi açıksa ekran açık
+/// tutulur (`wakelock_plus`) ve ivmeölçer dakikalık kaydedilir.
+// TODO(uyku): screen_brightness ile parlaklığı düşür, çıkışta geri al.
 class TrackScreen extends StatelessWidget {
   const TrackScreen({super.key});
 
@@ -170,7 +176,7 @@ class _ModePill extends StatelessWidget {
   }
 }
 
-class _Tracking extends ConsumerWidget {
+class _Tracking extends ConsumerStatefulWidget {
   const _Tracking({
     required this.start,
     required this.now,
@@ -182,51 +188,136 @@ class _Tracking extends ConsumerWidget {
   final UserSettings settings;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Tracking> createState() => _TrackingState();
+}
+
+class _TrackingState extends ConsumerState<_Tracking> {
+  // initState'te alınır: dispose'ta `ref` kullanılamaz (takip kapalı
+  // açılan ekranda tembel alan dispose'ta ilk kez okunup hata veriyordu).
+  late final MovementRecorder _recorder;
+  late final SoundLevelRecorder _sound;
+
+  @override
+  void initState() {
+    super.initState();
+    _recorder = ref.read(movementRecorderProvider);
+    _sound = ref.read(soundLevelRecorderProvider);
+    if (widget.settings.movementTracking) {
+      unawaited(_recorder.start(widget.start));
+    }
+    // Ayar, premium ve mikrofon izni kaydedicide denetlenir.
+    if (widget.settings.nightSounds) unawaited(_sound.start(widget.start));
+  }
+
+  @override
+  void didUpdateWidget(covariant _Tracking old) {
+    super.didUpdateWidget(old);
+    final sounds = widget.settings.nightSounds;
+    if (sounds != old.settings.nightSounds) {
+      // Ses ölçümü ayarla birlikte hemen açılır/kapanır.
+      unawaited(sounds ? _sound.start(widget.start) : _sound.stop());
+    }
+    final on = widget.settings.movementTracking;
+    if (on == old.settings.movementTracking) return;
+    // Takip sırasında ayar değişirse kayıt hemen açılır/kapanır.
+    unawaited(on ? _recorder.start(widget.start) : _recorder.stop());
+  }
+
+  @override
+  void dispose() {
+    // Ekran kilidi, sensör aboneliği ve mikrofon burada kesin kapanır.
+    unawaited(_recorder.stop());
+    unawaited(_sound.stop());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final start = widget.start;
+    final now = widget.now;
+    final settings = widget.settings;
+    final recording =
+        settings.movementTracking &&
+        ref.watch(movementSensorProvider).isAvailable;
     final strings = AppStrings.of(context);
     final colors = context.colors;
     final text = context.text;
     final elapsed = now.difference(start).inMinutes.clamp(0, 24 * 60);
     final ratio = elapsed / settings.goalMinutes;
+    // Halka, alarm ve ipucu dikeyde ortalanır; büyük metinde (1,3x) ya da
+    // kısa ekranda taşmak yerine kayar. Basılı tut düğmesi altta sabit.
     return Column(
       children: [
-        const Spacer(),
-        SleepRingChart(
-          size: AppSizes.trackRing,
-          semanticLabel: strings.track_ringSemantic(
-            formatDuration(strings, elapsed),
-            (ratio * 100).round(),
-          ),
-          rings: [
-            RingSegment(
-              value: ratio,
-              color: SleepStageColors.ember,
-              badgeColor: SleepStageColors.emberDeep,
-              icon: AppIcons.badgeMoon,
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SleepRingChart(
+                      size: AppSizes.trackRing,
+                      semanticLabel: strings.track_ringSemantic(
+                        formatDuration(strings, elapsed),
+                        (ratio * 100).round(),
+                      ),
+                      rings: [
+                        RingSegment(
+                          value: ratio,
+                          color: SleepStageColors.ember,
+                          badgeColor: SleepStageColors.emberDeep,
+                          icon: AppIcons.badgeMoon,
+                        ),
+                      ],
+                      strokeWidth: 16,
+                      center: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              formatClockOf(now),
+                              style: text.displayClock,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            strings.track_elapsed(
+                              formatDuration(strings, elapsed),
+                            ),
+                            style: text.bodyMedium.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    _AlarmInfo(
+                      plan: AlarmPlan.forStart(settings, start),
+                      smartEnabled: settings.smartAlarm,
+                    ),
+                    if (recording) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      const _PlacementTip(),
+                    ],
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _sound.recording,
+                      builder: (context, on, _) => on
+                          ? const Padding(
+                              padding: EdgeInsets.only(top: AppSpacing.md),
+                              child: _SoundIndicator(),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ],
-          strokeWidth: 16,
-          center: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(formatClockOf(now), style: text.displayClock),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                strings.track_elapsed(formatDuration(strings, elapsed)),
-                style: text.bodyMedium.copyWith(color: colors.textSecondary),
-              ),
-            ],
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
-        _AlarmInfo(
-          plan: AlarmPlan.forStart(settings, start),
-          smartEnabled: settings.smartAlarm,
-        ),
-        const Spacer(),
+        const SizedBox(height: AppSpacing.md),
         Text(
           strings.track_holdHint,
           textAlign: TextAlign.center,
@@ -240,6 +331,70 @@ class _Tracking extends ConsumerWidget {
               ref.read(trackControllerProvider.notifier).finish(),
         ),
       ],
+    );
+  }
+}
+
+/// Gece sesleri açıkken: yalnız ses seviyesinin ölçüldüğünü gösterir.
+class _SoundIndicator extends StatelessWidget {
+  const _SoundIndicator();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final strings = AppStrings.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AppIcon(
+            AppIcons.mic,
+            color: colors.textSecondary,
+            size: AppSizes.iconSmall,
+          ),
+          const SizedBox(width: AppSpacing.xsPlus),
+          Flexible(
+            child: Text(
+              strings.nightSounds_measuring,
+              style: context.text.caption.copyWith(color: colors.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Hareket takibinde telefonun yeri ve şarj önerisi.
+class _PlacementTip extends StatelessWidget {
+  const _PlacementTip();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return SurfaceCard(
+      radius: AppRadius.lgAll,
+      padding: const EdgeInsets.all(AppSpacing.mdPlus),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppIcon(
+            AppIcons.wave,
+            color: colors.textSecondary,
+            size: AppSizes.iconSmall,
+          ),
+          const SizedBox(width: AppSpacing.smPlus),
+          Expanded(
+            child: Text(
+              AppStrings.of(context).stages_trackTip,
+              style: context.text.bodySmall.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

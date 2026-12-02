@@ -22,6 +22,16 @@ Mevcut ücretsiz takipçiyi (Bugün, Trendler, Kaydet, Kalite, Rutin, Uyku modu,
 | Sosyal jetlag = serbest günlerin uyku orta noktası − iş günlerinin orta noktası. | JUKUSUI, JMIR mHealth 2019 | Hafta sonu (cuma/cumartesi gecesi) vs hafta içi orta nokta farkı. |
 | STOP-Bang (≥3 risk), Epworth (0–24, >10 artmış uykululuk), ISI (0–28, ≥15 klinik) yaygın tarama ölçekleri; Epworth ve ISI telif ve lisans gerektirir. | Klinik formlar, Nature and Science of Sleep 2025 | Lisanslı ölçekler **birebir kopyalanmaz**; kendi yazdığımız 6 soruluk "Uyku sağlığı kontrolü" yalnızca "bir uzmana danışmayı düşün" sinyali verir, tanı koymaz. |
 
+### 2.1 Araştırma — evre hesaplama ve yeni premium (Ekim 2026, 2. tur)
+
+| Bulgu | Kaynak türü | Uygulamaya yansıması |
+|---|---|---|
+| Uyku verimi = toplam uyku / yatakta geçen süre; toplam uyku = yatakta − dalma süresi − gece uyanık süre. CBT-I programları (Sleepio vb.) bunu sabah günlüğünden hesaplar ve uyku penceresini buna göre ayarlar. | Sleepio inceleme ve protokolleri | F11a sabah günlüğü alanları + verim; F13 uyku penceresi koçu. |
+| Telefon yatağa konunca ivmeölçer vücut hareketini yakalar; hareket tabanlı (aktigrafi) uyku/uyanık sınıflaması EEG'ye karşı ~%84 doğruluk bildiren küçük çalışmalar var; tüketici cihazları özellikle uyanıklıkta PSG ile zayıf uyuşur. | IIIT-Delhi TR 2014, MDPI Sensors 2025, bioRxiv | F11b Uyku modunda hareket kaydı; sonuç "tahmini (hareket)" diye etiketlenir, ölçüm diye sunulmaz. |
+| Apple Health / Health Connect, giyilebilir cihazların ölçtüğü evre segmentlerini (derin, REM, hafif/core, uyanık) uygulamalara açar; Sleep Cycle bunu ücretsiz katmanda sunar. | Sleep Cycle destek sayfası | F11c sağlık uygulamasından içe aktarma (ücretsiz); varsa ölçülen evreler tahminin yerini alır. |
+| Rise: uyku borcu + sirkadiyen ritimden saatlik enerji tahmini, melatonin penceresi, şekerleme zamanı (premium abonelik). | App Store listesi, bağımsız inceleme | F12 Enerji planı (premium). |
+| Sleep Cycle Premium: horlama/ses algılama, uyku programları, tam istatistik, uyku yardımcı içerikleri. | Sleep Cycle destek sayfası | F14 Gece sesleri (yalnız ses seviyesi, kayıt yok; premium), F13 program. |
+
 ## 3. Kapsam
 
 ### 3.1 Kapsam içi (bu dalga)
@@ -36,6 +46,12 @@ Mevcut ücretsiz takipçiyi (Bugün, Trendler, Kaydet, Kalite, Rutin, Uyku modu,
 | F6 | **Rüya içgörüleri**: son 90 gecede en sık 5 sembol, kabus oranı, kabus gecelerinin ortalama uyku süresi vs diğerleri, etkenlerle birlikte görülme (en az 3 gece kuralı) | **Premium** | `features/dreams/` |
 | F7 | **Dışa aktarma**: tüm kayıtları CSV olarak panoya kopyala (Ayarlar → Veri) | **Premium** | `features/settings/` |
 | F9 | **Rüya sekmesi + sorulu rüya yorumu**: alt paneldeki 5. sekme "Rutin" yerine **"Rüya"** olur (`/dreams` shell sekmesi); Akşam rutini tam ekran `/routine` olarak Bugün'deki öneri kartından ve Ayarlar'dan açılır. Rüya sekmesinin üstünde "Rüyanı yorumla" girişi: rüyayı yaz (veya günlükten seç) → adım adım 6 soru (baskın duygu, uyanınca his, kontrol sende miydi, tanıdık kişiler, şu anki yaşam teması, tekrar ediyor mu) → çıkarım sayfası | Sorular + özet çıkarım ücretsiz; derin çıkarım (sembol × cevap bağlantıları, uyku verisiyle ilişki) premium | `features/dreams/` |
+| F11a | **Sabah günlüğü ve uyku verimi**: Kaydet'e opsiyonel "Kaç dakikada uyudun?" (0–180, 5 dk adım), "Gece kaç kez uyandın?" (0–10), "Toplam ne kadar uyanık kaldın?" (0–240 dk). `SleepEntry`'ye `latencyMinutes`, `awakenings`, `wasoMinutes` (null = girilmedi). Toplam uyku (TST) ve verim (%) türetilir; girilmediyse verim gösterilmez | Ücretsiz | `sleep_log/` |
+| F11b | **Hareket tabanlı evre tahmini**: Uyku modunda (`sensors_plus` ivmeölçer, `wakelock_plus` ekran açık + karartılmış) dakikalık hareket sayısı (activity count) toplanır, gece başına ayrı anahtarda saklanır. `MovementStageEstimator` dakika dakika uyanık / hafif / derin / REM hipnogramı üretir. Kaydın `stageSource`'u `movement` olur. Bugün ve gece detayında hipnogram grafiği | Hipnogram ücretsiz; dakika dakika ayrıntı, hareket grafiği ve gece karşılaştırması premium | `track_sleep/`, `sleep_log/` |
+| F11c | **Sağlık uygulamasından ölçülen evreler**: `health` paketiyle Health Connect (Android) / HealthKit (iOS) uyku segmentleri okunur (yalnız okuma izni). Ayarlar → "Sağlık uygulamasından içe aktar" + son 30 gece. Segmentlerden yatış/uyanış, evreler ve uyanık süre doldurulur; `stageSource = health`; UI "ölçülen (cihaz)" der | Ücretsiz | `sleep_log/data/health_sleep_import.dart` |
+| F12 | **Enerji planı**: iki süreçli model (S: uyanıklık süresi + uyku borcu, C: uyanış saatine bağlı 24 sa kosinüs) ile bugünün saatlik enerji eğrisi; zirve ve düşüş saatleri, son kafein saati (yatıştan 8 sa önce), önerilen şekerleme penceresi (öğleden sonra düşüşünde, en çok 20 dk), akşam "sakinleşme penceresi" (hedef yatıştan 2 sa önce). Bugün'de kart + `/energy` | Premium (Bugün kartında yalnız sonraki zirve/düşüş ücretsiz) | `features/energy/` |
+| F13 | **Uyku penceresi koçu (6 hafta)**: son 7 gecenin ortalama verimine göre önerilen yatakta kalma süresi: verim ≥ %90 → +15 dk, %85–89 → aynı, < %85 → −15 dk; alt sınır 6 sa, üst sınır hedef süre. Sabit uyanış saati, haftalık kontrol kartı, ilerleme grafiği. "Bu program tedavi değildir; uyku sorunun uzun sürüyorsa bir uzmana danış." | Premium | `features/coach/` |
+| F14 | **Gece sesleri (ses seviyesi)**: Uyku modunda isteğe bağlı mikrofon; yalnız ses seviyesi (dBFS) dakikalık özetlenir, **ses kaydedilmez**. Eşiği aşan olaylar "ses olayı" olarak sayılır; düzenli tekrar eden orta şiddetli olaylar "horlama olabilir" diye **tahmini** işaretlenir. Gece detayında zaman çizelgesi | Premium | `track_sleep/` |
 | F10 | **Görsel ve animasyon cilası**: yeni ekranlar (Premium, Uyku sağlığı, Sağlık kontrolü, Rüya listesi/detay/yorum) ana ekranlarla aynı hareket dilini kullanır (`AppMotion.entrance`, `ringFill`, `pressScale`, `swap`, `chartMorph`); skor sayısı sayarak gelir; adım geçişleri kayarak/solarak; seçimlerde ölçek geri bildirimi; tutarlı kart hiyerarşisi | — | ilgili `presentation/` |
 | F8 | **Doğrulama altyapısı**: `flutter_test` (sdk) dev bağımlılığı, `test/` altında saf domain testleri | — | `test/` |
 
@@ -44,7 +60,7 @@ Mevcut ücretsiz takipçiyi (Bugün, Trendler, Kaydet, Kalite, Rutin, Uyku modu,
 - Gerçek ödeme (RevenueCat / StoreKit / Play Billing) — fiyat placeholder'dır, satın alma butonu yalnızca debug'da yerel kilidi açar.
 - Bulut senkronu, hesap/giriş, sunucu.
 - Yapay zekâ / LLM ile rüya yorumu (ağ gerekir, gizlilik riski). Sembol sözlüğü cihazdadır.
-- Mikrofonla horlama kaydı, hareket sensörüyle evre ölçümü.
+- Mikrofonla ses **kaydı** (yalnız ses seviyesi işlenir, F14); hareketle evre **ölçümü** iddiası (F11b yalnız tahmin üretir).
 - Tıbbi tanı, ilaç önerisi, lisanslı ölçeklerin (Epworth, ISI, STOP-Bang, PSQI) metni.
 - Mevcut ücretsiz özelliklerin premium'a taşınması (kullanıcıdan özellik geri almak yok).
 - Yeni dil desteği.
@@ -101,8 +117,14 @@ Shell dışı tam ekran rotalar: `/premium`, `/health`, `/health/check`, `/dream
 | F4 | Eski JSON (rüya alanı yok) hatasız okunur (test); Kaydet'te tür ve duygu seçimi kayıtla saklanır; `/dreams` yalnız notu olan geceleri yeniden eskiye listeler, arama notta geçen metni süzer. |
 | F5 | Sözlükte ≥ 60 sembol; "Suda yüzüyordum, sonra yılan gördüm" notu `su` ve `yılan` sembollerini bulur (test); ücretsizde yalnız ilk sembol açık; her yorum ekranında uyarı metni görünür. |
 | F6 | 90 gecede en sık 5 sembol sıralı döner; kabus oranı ve süre karşılaştırması her iki tarafta ≥ 3 gece yoksa gösterilmez (test). |
-| F7 | Premium açıkken CSV başlık satırı `gece,yatis,uyanis,sure_dk,uyanis_hissi,etkenler,ruya_turu,not` ile panoya kopyalanır ve "Kopyalandı" geri bildirimi görünür; virgül/tırnak içeren not RFC 4180'e göre kaçırılır (test). |
+| F7 | Premium açıkken CSV başlık satırı `gece,yatis,uyanis,sure_dk,uyanis_hissi,etkenler,ruya_turu,not,dalma_dk,uyanma_sayisi,uyanik_dk,verim,evre_kaynagi` ile panoya kopyalanır ve "Kopyalandı" geri bildirimi görünür; virgül/tırnak içeren not RFC 4180'e göre kaçırılır (test). |
 | F9 | Alt panelde Rüya sekmesi görünür ve seçilince `/dreams` açılır; `/routine` tam ekran açılır ve Bugün'deki "Akşam rutinini aç" onu push eder; yorum akışında her soru tek ekranda, "İleri" cevapsız pasif, "Geri" önceki cevabı korur; 6 soru sonunda çıkarım sayfası en az 3 bölüm üretir (genel tema, duygu-yaşam bağlantısı, öneri soru/egzersiz); çıkarım motoru saf fonksiyon ve ≥10 birim testi; aynı girdi aynı çıktıyı verir; çıkarım taslağı yalnız "Kaydet" ile geceye bağlanır; uyarı metni görünür. |
+| F11a | Alanlar boşken eski davranış birebir korunur (süre = uyanış − yatış, verim yok); doluyken `tst = süre − dalma − uyanık` (0'ın altına inmez) ve `verim = tst / süre · 100` (tamsayı); evre tahmini TST üzerinden yapılır; eski JSON okunur; ≥ 8 birim testi. |
+| F11b | Hareket yoksa (sensör izni/donanım yok, veri < 60 dk) kayıt eski tahmine düşer; 8 saatlik sentetik hareket dizisi deterministik hipnogram verir; ilk 15 dk ve büyük hareket dakikaları uyanık; evre toplamları TST'ye eşit; hipnogramda kaynak etiketi ("hareketten tahmini") görünür; Uyku modundan çıkınca wakelock ve sensör aboneliği kapanır (test veya kod incelemesi); hareket verisi 90 geceden eski olanlar silinir; ≥ 10 birim testi. |
+| F11c | İzin reddinde uygulama çökmez ve açıklayıcı durum gösterir; aynı gece için sağlık verisi elle kaydın üzerine yazmadan önce sorar; segment → kayıt dönüşümü saf fonksiyondur ve ≥ 6 birim testi (çakışan segmentler, gece yarısını aşan, yalnız "in bed" segmenti, boş liste); web'de satır görünmez. |
+| F12 | Enerji eğrisi saf fonksiyondur; aynı girdi aynı çıktı; uyku borcu arttıkça gün içi ortalama enerji düşer (test); son kafein saati = hedef yatış − 8 sa; Bugün kartında ücretsizde yalnız sonraki zirve/düşüş, `/energy` ayrıntısı `PremiumGate`; "tahmindir" notu. ≥ 6 test. |
+| F13 | Pencere kuralları sınırlarıyla test edilir (%85, %90, 6 sa alt sınır, hedef üst sınır); verim verisi 7 gecede 5'ten azsa öneri verilmez; uyarı metni her zaman görünür. |
+| F14 | Mikrofon izni reddedilince Uyku modu normal çalışır; hiçbir ses dosyası diske yazılmaz (kod incelemesi); olay tespiti saf fonksiyon, ≥ 5 test; metinler "olabilir/tahmini" dilinde. |
 | F10 | `MediaQuery.disableAnimations` true iken tüm yeni animasyonlar son değere atlar; gradient/blur/gölge eklenmez; animasyon süreleri yalnız `AppMotion` tokenlarından gelir; 60 fps hedefi için animasyonlar `AnimatedBuilder`/implicit widget ile sınırlı alt ağaçları yeniden çizer. |
 | F8 | `flutter test` 0 hata; `flutter analyze` 0 uyarı; CLAUDE.md §11'deki iki grep boş. |
 | Tümü | Light + dark'ta çalışır; `textScaler` 1.3'te taşma yok; yeni ikon-only butonlarda `Semantics`; tüm metinler `AppStrings`'te. |
@@ -115,6 +137,13 @@ Shell dışı tam ekran rotalar: `/premium`, `/health`, `/health/check`, `/dream
 4. F7 (dışa aktarma).
 5. Bileşen galerisine `PremiumGate` ve skor halkası eklenir; CLAUDE.md §6–§8 güncellenir.
 
+### 8.1 Geliştirme sırası (2. tur)
+
+1. F11a (model alanları + verim) — diğer evre kaynakları TST'ye dayanır.
+2. F11b (hareket) → F14 (ses) — ikisi de Uyku modu oturumuna bağlanır.
+3. F11c (sağlık içe aktarma) — native yapılandırma ayrı turda, build riski izole.
+4. F12 → F13.
+
 ## 9. Riskler ve önlemler
 
 | Risk | Önlem |
@@ -126,6 +155,16 @@ Shell dışı tam ekran rotalar: `/premium`, `/health`, `/health/check`, `/dream
 | Paralel ajanlar `app_strings.dart` ve router'da çakışır. | Ajanlar sırayla çalışır; her feature kendi `// <Bölüm>` başlığı altına string ekler. |
 | SRI az veride yanıltıcı. | Eşik altında `null` ve "Daha fazla kayıt gerekli". |
 
+### 9.1 Riskler (2. tur)
+
+| Risk | Önlem |
+|---|---|
+| Hareket tahmini ölçüm sanılır. | Her yerde kaynak etiketi: "hareketten tahmini" / "ölçülen (cihaz)" / "süreden tahmini". |
+| Ekran kapanınca Android sensör akışını keser. | Uyku modu ekranı `wakelock_plus` ile açık tutulur, ekran karartılır; şarja takılı olma önerisi gösterilir. Ön plan servisi sonraki tur. |
+| `health` paketi minSdk / Activity değişikliği ister, build bozulabilir. | F11c ayrı turda; gerçek cihazda `flutter run` ile doğrulanır. |
+| Uyku penceresi daraltma bazı kişiler için uygun olmayabilir. | Alt sınır 6 sa, uyarı metni, program her an durdurulabilir. |
+| Mikrofon gizlilik kaygısı. | Varsayılan kapalı; yalnız ses seviyesi işlenir; kayıt yok; açıklama ekranı. |
+
 ## 10. Varsayımlar
 
 - V1: Mevcut tüm özellikler ücretsiz kalır; premium yalnız yeni derin analizleri kapsar.
@@ -134,3 +173,6 @@ Shell dışı tam ekran rotalar: `/premium`, `/health`, `/health/check`, `/dream
 - V4: Sağlık kontrolü güvenlik bilgisi olduğu için ücretsizdir.
 - V5: `CLAUDE.md`'deki "Projede test yok" kuralı bu dalgayla değişir: domain, provider, router ve widget testleri eklenir; golden test yoktur.
 - V6: Yeni paket eklenmez; panoya kopyalama `flutter/services.dart` `Clipboard` ile yapılır.
+- V7: Yeni paketler kullanıcının açık isteğiyle eklenir: `sensors_plus`, `wakelock_plus`, `health`, ses seviyesi için `record` (amplitude akışı). Sürümler `flutter pub add` ile.
+- V8: Hareket verisi gece başına dakikalık tamsayı listesi olarak `movement.<gece>` anahtarında, ses olayları `sound.<gece>` anahtarında tutulur; `SleepEntry` JSON'u şişirilmez.
+- V9: Evre kaynağı önceliği: `health` > `movement` > `diary` (TST ile süreden tahmin) > `duration` (eski).

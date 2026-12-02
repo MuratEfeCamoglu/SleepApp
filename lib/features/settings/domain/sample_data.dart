@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:uyku/features/settings/domain/user_settings.dart';
+import 'package:uyku/features/sleep_log/domain/movement_stages.dart';
 import 'package:uyku/features/sleep_log/domain/sleep_entry.dart';
+import 'package:uyku/features/track_sleep/domain/movement_repository.dart';
 
 /// Ayarlar → "Örnek verilerle doldur" (yalnız geliştirici derlemesi):
 /// dolu ekranları görmek için son [nights] geceye örnek kayıt üretir.
@@ -76,6 +78,83 @@ List<SleepEntry> buildSampleEntries(
     entries.add(entry);
   }
   return entries;
+}
+
+/// Örnek verinin son [nights] gecesi için sentetik dakikalık hareket dizisi
+/// (hipnogram görünsün diye; yalnız geliştirici derlemesi). Anahtar gece
+/// kimliğidir. Aynı [seed] aynı diziyi verir.
+Map<String, MovementNight> buildSampleMovement(
+  List<SleepEntry> entries, {
+  int nights = 10,
+  int seed = 11,
+}) {
+  final recent = entries.length <= nights
+      ? entries
+      : entries.sublist(entries.length - nights);
+  return {
+    for (var i = 0; i < recent.length; i++)
+      recent[i].id: MovementNight(
+        start: DateTime(
+          recent[i].bedtime.year,
+          recent[i].bedtime.month,
+          recent[i].bedtime.day,
+          recent[i].bedtime.hour,
+          recent[i].bedtime.minute,
+        ),
+        counts: syntheticNightCounts(
+          recent[i].durationMinutes,
+          math.Random(seed + i),
+        ),
+      ),
+  };
+}
+
+/// Hareket verisi olan geceleri hareketten tahmine çevirir (Uyku modunun
+/// bitişte yaptığı gibi).
+List<SleepEntry> applySampleMovement(
+  List<SleepEntry> entries,
+  Map<String, MovementNight> movement,
+) => [
+  for (final e in entries)
+    switch (movement[e.id]) {
+      null => e,
+      final m => switch (MovementStageEstimator.estimate(m.counts)) {
+        null => e,
+        final h => applyMovement(e, h),
+      },
+    },
+];
+
+/// Bir gecelik sentetik hareket: dalma sırasında kıpırtı, her 90 dk'lık
+/// döngüde hafif → derin (kıpırtısız) → hafif → REM (mikro hareket) ve
+/// döngü sonunda kısa dönme; sabah birkaç dakika uyanıklık.
+List<int> syntheticNightCounts(int minutes, math.Random rng) {
+  final counts = <int>[];
+  void add(int n, int Function() value) {
+    for (var i = 0; i < n; i++) {
+      counts.add(value());
+    }
+  }
+
+  add(8 + rng.nextInt(15), () => 20 + rng.nextInt(60));
+  for (var cycle = 0; counts.length < minutes; cycle++) {
+    final deep = math.max(0, 35 - cycle * 10) + rng.nextInt(8);
+    final rem = 8 + cycle * 6 + rng.nextInt(6);
+    final light = math.max(10, 86 - deep - rem);
+    int lightValue() =>
+        rng.nextDouble() < 0.08 ? 10 + rng.nextInt(20) : rng.nextInt(5);
+    add(light ~/ 2, lightValue);
+    add(deep, () => rng.nextDouble() < 0.95 ? 0 : 1);
+    add(light - light ~/ 2, lightValue);
+    add(rem, () => rng.nextBool() ? 1 + rng.nextInt(5) : 0);
+    add(1 + rng.nextInt(2), () => 40 + rng.nextInt(80));
+  }
+  counts.length = math.max(0, minutes);
+  final tail = math.min(counts.length, 3 + rng.nextInt(6));
+  for (var i = counts.length - tail; i < counts.length; i++) {
+    counts[i] = 20 + rng.nextInt(60);
+  }
+  return counts;
 }
 
 const _factorOdds = <SleepFactor, double>{

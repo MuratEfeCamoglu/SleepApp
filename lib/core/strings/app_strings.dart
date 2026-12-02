@@ -402,7 +402,7 @@ class AppStrings {
   }
 
   String get settings_estimateNote =>
-      'Evreler (REM, derin, hafif) süreden tahmin edilir; tıbbi ölçüm değildir.';
+      'Evreler (REM, derin, hafif) tahmindir: süreden, sabah günlüğünden ya da Uyku modunda telefon hareketinden; tıbbi ölçüm değildir.';
 
   String get settings_save => 'Kaydet';
 
@@ -446,11 +446,6 @@ class AppStrings {
       "İzin verilmedi. Ayarlar'dan açabilirsin.";
 
   String get onboarding_healthTitle => 'Sağlık verisi';
-
-  String get onboarding_healthBody =>
-      'Apple Sağlık ve Health Connect desteği yakında.';
-
-  String get onboarding_healthSoon => 'Yakında';
 
   String get onboarding_continue => 'Devam';
 
@@ -962,6 +957,12 @@ class AppStrings {
       'Sembol ve uyku bağlantılı derin yorum';
 
   String get premium_rowExport => 'CSV dışa aktarma';
+
+  String get premium_rowEnergy => 'Günlük enerji planı';
+
+  String get premium_rowCoach => '6 haftalık uyku penceresi koçu';
+
+  String get premium_rowNightSounds => 'Gece sesleri (ses seviyesi, kayıt yok)';
 
   String premium_rowSemantic(String feature, {required bool free}) => free
       ? "$feature: ücretsiz ve Premium'da var"
@@ -1518,4 +1519,417 @@ class AppStrings {
   String get dreamsInterview_noEntryAction => 'Uykunu kaydet';
 
   String get dreamsInterview_restart => 'Yeni bir rüya yorumla';
+
+  // Evreler
+
+  String get stages_diaryTitle => 'Sabah günlüğü (isteğe bağlı)';
+
+  String get stages_diaryBody =>
+      'Doldurursan toplam uykun ve uyku verimin hesaplanır.';
+
+  String get stages_diaryFromMovement =>
+      'Değerler hareketten tahmini; istersen düzelt.';
+
+  String get stages_latency => 'Kaç dakikada uyudun?';
+
+  String get stages_awakenings => 'Gece kaç kez uyandın?';
+
+  String get stages_waso => 'Toplam ne kadar uyanık kaldın?';
+
+  String stages_times(int count) => '$count kez';
+
+  String stages_decrease(String label) => '$label — azalt';
+
+  String stages_increase(String label) => '$label — artır';
+
+  String get stages_clear => 'Temizle';
+
+  String get stages_notEntered => 'Girilmedi';
+
+  String get stages_asleep => 'Uyuma süresi';
+
+  String get stages_efficiencyLabel => 'Uyku verimi';
+
+  String stages_percent(int value) => '%$value';
+
+  String stages_efficiency(int value) => 'Uyku verimi %$value';
+
+  String get stages_sourceDuration => 'Evreler süreden tahmini';
+
+  String get stages_sourceDiary => 'Evreler toplam uykudan tahmini';
+
+  String get stages_sourceMovement => 'Evreler hareketten tahmini';
+
+  String get stages_sourceHealth =>
+      'Evreler sağlık uygulamasından (cihaz ölçümü)';
+
+  String get stages_sourceHealthEstimated =>
+      'Süre sağlık uygulamasından; evreler toplam uykudan tahmini';
+
+  String get stages_awake => 'Uyanık';
+
+  String get stages_unknown => 'Kayıt yok';
+
+  String get stages_hypnoTitle => 'Gece boyunca evreler';
+
+  String get stages_hypnoSource => 'Hareketten tahmini';
+
+  String get stages_hypnoNote =>
+      'Telefonun hareketinden tahmin edilir; tıbbi ölçüm değildir.';
+
+  String stages_hypnoSemantic(
+    String deep,
+    String rem,
+    String light,
+    String awake,
+  ) =>
+      'Gece boyunca evreler, hareketten tahmini. Derin $deep, REM $rem, hafif $light, uyanık $awake.';
+
+  String stages_tooltip(String time, String stage) => '$time · $stage';
+
+  String get stages_detailHint => 'Saat ve evre için grafiğe dokun.';
+
+  String get stages_detailTitle => 'Dakika dakika ayrıntı';
+
+  String get stages_detailBody =>
+      'Hipnogramda her dakikanın saatini ve evresini, hareket grafiğinde dakikalık hareketi gör.';
+
+  String get stages_movementTitle => 'Hareket grafiği';
+
+  String get stages_movementBody =>
+      'Dakika başına hareket sayısı; boş aralıklar kaydedilemeyen dakikalardır.';
+
+  String stages_movementSemantic(int minutes, int peak) =>
+      'Hareket grafiği: $minutes dakika, en yüksek $peak hareket.';
+
+  String get stages_trackTip =>
+      'Telefonu yatağın üzerine, yastığın yanına koy; şarja takılı tut. Ekran açık kalır, evreler hareketten tahmin edilir.';
+
+  String get stages_settingMovement => 'Uyku modunda hareket takibi';
+
+  String get stages_galleryTitle => 'Hipnogram';
+
+  String get stages_hypnoSourceHealth => 'Sağlık uygulamasından (cihaz ölçümü)';
+
+  String get stages_hypnoNoteHealth =>
+      'Saatin veya bilekliğin ölçümüdür; tıbbi değerlendirme değildir.';
+
+  String stages_hypnoSemanticHealth(
+    String deep,
+    String rem,
+    String light,
+    String awake,
+  ) =>
+      'Gece boyunca evreler, sağlık uygulamasından. Derin $deep, REM $rem, hafif $light, uyanık $awake.';
+
+  String get stages_detailBodyHealth =>
+      'Hipnogramda her dakikanın saatini ve evresini gör.';
+
+  // Sağlık içe aktarma
+
+  String get healthImport_row => 'Sağlık uygulamasından içe aktar';
+
+  String get healthImport_healthConnect => 'Health Connect';
+
+  String get healthImport_appleHealth => 'Apple Sağlık';
+
+  String get healthImport_importing => 'Aktarılıyor…';
+
+  String get healthImport_deniedValue => 'İzin yok';
+
+  String get healthImport_missingValue => 'Yüklü değil';
+
+  String healthImport_done(int count) => count == 0
+      ? 'Son 30 gecede uyku kaydı bulunamadı'
+      : '$count gece içe aktarıldı';
+
+  String healthImport_doneSkipped(int count, int skipped) =>
+      '$count gece içe aktarıldı, $skipped gece olduğu gibi kaldı';
+
+  String get healthImport_failed =>
+      'Sağlık verisi okunamadı. Biraz sonra yeniden dene.';
+
+  String get healthImport_conflictTitle => 'Mevcut kayıtlar değişsin mi?';
+
+  String healthImport_conflictBody(int count) =>
+      '$count gecede mevcut kaydın saatleri ve evreleri sağlık verisiyle değiştirilsin mi? Uyanış hissi, etkenler ve rüya notu korunur.';
+
+  String get healthImport_conflictConfirm => 'Evet, değiştir';
+
+  String get healthImport_conflictKeep => 'Hayır, yalnız yeni geceler';
+
+  String get healthImport_deniedTitle => 'İzin verilmedi';
+
+  String healthImport_deniedBody(String app) =>
+      'Uyku verisini okuyabilmemiz için $app ayarlarından Uyku için okuma izni ver. Yalnız okuruz, hiçbir şey yazmayız.';
+
+  String get healthImport_missingTitle => "Health Connect'i yükle";
+
+  String get healthImport_missingBody =>
+      'Saatinin veya bilekliğinin ölçtüğü uyku evrelerini okumak için Health Connect gerekir. Yükledikten sonra yeniden dene.';
+
+  String get healthImport_updateBody =>
+      "Health Connect'in güncellenmesi gerekiyor. Güncelledikten sonra yeniden dene.";
+
+  String get healthImport_install => "Health Connect'i yükle";
+
+  String get healthImport_ok => 'Tamam';
+
+  String get healthImport_onboardingBody =>
+      "Saatin veya bilekliğin ölçtüğü uyku evrelerini okumak için. Yalnız okuruz; içe aktarmayı Ayarlar → Veri'den yaparsın.";
+
+  String get healthImport_onboardingGranted =>
+      'İzin verildi. İçe aktarmak için Ayarlar → Veri.';
+
+  String get healthImport_onboardingDenied =>
+      "İzin verilmedi. Ayarlar → Veri'den yeniden deneyebilirsin.";
+
+  String get healthImport_onboardingMissing =>
+      "Health Connect yüklü değil. Ayarlar → Veri'den yükleyebilirsin.";
+
+  // Enerji planı
+
+  String get energy_eyebrow => 'Bugünkü enerji tahmini';
+
+  String get energy_title => 'Enerji planı';
+
+  String get energy_defaultsNote =>
+      'Dün gecenin kaydı yok; tahmin hedef uyanış saatin ve hedef uyku süren varsayılarak yapıldı.';
+
+  String get energy_chartTitle => 'Gün boyu enerji';
+
+  String get energy_chartLegend =>
+      'Gölgeli alanlar zirve ve düşüş saatleri, kesikli çizgi şimdi.';
+
+  String energy_chartSemantic(
+    String wake,
+    String bed,
+    String peaks,
+    String dip,
+  ) => 'Enerji eğrisi, $wake uyanıştan $bed yatışa. Zirve $peaks, düşüş $dip.';
+
+  String get energy_and => ' ve ';
+
+  String get energy_scheduleTitle => 'Günün çizelgesi';
+
+  String get energy_peak => 'Zirve';
+
+  String get energy_peakMorning => 'Sabah zirvesi';
+
+  String get energy_peakEvening => 'Akşam zirvesi';
+
+  String get energy_peakBody =>
+      'Odak isteyen işler ve zor kararlar için en uygun saatler.';
+
+  String get energy_dip => 'Düşüş';
+
+  String get energy_dipBody =>
+      'Enerjinin doğal olarak azaldığı saatler. Hafif işler, kısa bir yürüyüş ya da gün ışığı iyi gelebilir.';
+
+  String get energy_caffeine => 'Son kafein';
+
+  String energy_caffeineValue(String time) => 'En geç $time';
+
+  String get energy_caffeineBody =>
+      'Kafeinin etkisi saatlerce sürer. Bu saatten sonra kafeinsiz içecekleri seç.';
+
+  String get energy_nap => 'Şekerleme';
+
+  String get energy_napBody =>
+      'En çok 20 dakika. Daha uzunu ya da daha geç olanı gece uykunu zorlaştırabilir.';
+
+  String get energy_napNotNeeded =>
+      'Uyku borcun az; bugün şekerleme gerekmeyebilir. Uykun gelirse en çok 20 dakika.';
+
+  String get energy_windDown => 'Sakinleşme';
+
+  String get energy_windDownBody =>
+      'Vücudun uykuya hazırlandığı saatler. Işığı azalt, ekranı bırak, sakin bir şeyle meşgul ol.';
+
+  String energy_next(String kind, String range) => 'Sıradaki: $kind $range';
+
+  String energy_nowWindow(String kind, String range) => 'Şimdi: $kind $range';
+
+  String get energy_cardBody => 'Günün enerji planını gör';
+
+  String get energy_dayOver => 'Bugünün planı tamamlandı. İyi uykular.';
+
+  String get energy_lockTitle => 'Enerji planının tamamı';
+
+  String get energy_lockBody =>
+      'Gün boyu enerji eğrisi; zirve, düşüş, son kafein, şekerleme ve sakinleşme saatleri Premium ile açılır.';
+
+  String get energy_disclaimer =>
+      'Bu bir tahmindir; uyku verine ve tipik vücut saatine dayanır.';
+
+  // Uyku penceresi koçu
+
+  String get coach_title => 'Uyku penceresi koçu';
+
+  String get coach_eyebrow => '6 haftalık program';
+
+  String get coach_lead =>
+      'Yatakta geçirdiğin süreyi, gerçekten uyuduğun süreye yaklaştırır. Uyku verimin arttıkça pencere haftadan haftaya genişler.';
+
+  String get coach_howTitle => 'Nasıl çalışır?';
+
+  String get coach_how1 =>
+      "Her sabah Kaydet'teki sabah günlüğünü doldur; uyku verimin buradan hesaplanır.";
+
+  String get coach_how2 => 'Her gün aynı saatte kalk, hafta sonu da.';
+
+  String get coach_how3 =>
+      'Yalnız uykun geldiğinde yat; pencerenin başlangıcından önce yatağa girme.';
+
+  String get coach_how4 =>
+      'Haftada bir değerlendirme: ortalama verim %90 ve üstüyse pencere 15 dk genişler, %85–89 ise aynı kalır, %85 altındaysa 15 dk daralır. Pencere 6 saatin altına inmez, hedef süreni aşmaz.';
+
+  String get coach_warning =>
+      'Bu program bir tedavi değildir; uyku sorunun uzun sürüyorsa bir uzmana danış. Gündüz aşırı uykulu hissediyorsan ya da araç kullanıyorsan pencereyi daraltma.';
+
+  String get coach_startTitle => 'Başlangıç penceren';
+
+  String get coach_startBody =>
+      'Son 7 gecedeki ortalama uykuna göre hesaplandı. Uyanış, ayarlardaki uyanış saatindir.';
+
+  String get coach_start => 'Programı başlat';
+
+  String coach_week(int week, int total) => 'Hafta $week/$total';
+
+  String get coach_windowTitle => 'Bu haftanın penceresi';
+
+  String get coach_bed => 'Yatış';
+
+  String get coach_wake => 'Uyanış';
+
+  String coach_windowLength(String duration) => 'Yatakta $duration';
+
+  String coach_windowSemantic(String bed, String wake, String duration) =>
+      'Pencere: $bed yatış, $wake uyanış, yatakta $duration.';
+
+  String get coach_effTitle => 'Son 7 gece uyku verimi';
+
+  String coach_effAverage(String average, int nights) =>
+      'Ortalama %$average · $nights gece';
+
+  String get coach_effEmpty =>
+      'Henüz verim yok. Sabah günlüğünü doldurdukça burada görünür.';
+
+  String coach_effSemantic(String average, int nights) =>
+      'Son 7 gecenin $nights gecesinde verim var, ortalama yüzde $average.';
+
+  String coach_missingDiary(int nights) =>
+      'Son 7 gecenin $nights gecesinde sabah günlüğü eksik.';
+
+  String get coach_fillDiary => "Kaydet'te sabah günlüğünü doldur";
+
+  String get coach_checkTitle => 'Haftalık kontrol';
+
+  String coach_checkIn(int days) => days == 1
+      ? 'Yarın haftayı değerlendireceğiz.'
+      : '$days gün sonra haftayı değerlendireceğiz.';
+
+  String get coach_checkReady =>
+      'Hafta doldu. Son 7 geceye bakıp yeni pencereni önerelim.';
+
+  String get coach_review => 'Haftayı değerlendir';
+
+  String coach_reviewWiden(String average, String window) =>
+      'Ortalama verim %$average. Pencere 15 dk genişliyor: $window.';
+
+  String coach_reviewKeep(String average, String window) =>
+      'Ortalama verim %$average. Pencere aynı kalıyor: $window.';
+
+  String coach_reviewNarrow(String average, String window) =>
+      'Ortalama verim %$average. Pencere 15 dk daralıyor: $window.';
+
+  String coach_reviewLimit(String average, String window) =>
+      'Ortalama verim %$average. Pencere sınırda olduğu için aynı kalıyor: $window.';
+
+  String coach_reviewInsufficient(int nights) =>
+      'Son 7 gecenin yalnız $nights gecesinde sabah günlüğü var; öneri için en az 5 gece gerekli. Pencere aynı kalıyor.';
+
+  String get coach_apply => 'Yeni haftayı başlat';
+
+  String get coach_completeTitle => 'Program tamamlandı';
+
+  String coach_completeBody(String window) =>
+      '6 haftayı bitirdin. Son pencere: $window. Bu düzeni sürdürebilir ya da programı kapatabilirsin.';
+
+  String coach_history(String weeks) => 'Haftalar: $weeks';
+
+  String get coach_stop => 'Programı durdur';
+
+  String get coach_stopTitle => 'Program durdurulsun mu?';
+
+  String get coach_stopBody =>
+      'Haftalık pencere geçmişi silinir. Uyku kayıtların olduğu gibi kalır.';
+
+  String get coach_stopConfirm => 'Durdur';
+
+  String get coach_lockTitle => 'Koç programı Premium ile';
+
+  String get coach_lockBody =>
+      '6 haftalık program, haftalık pencere önerisi ve verim grafiği Premium ile açılır.';
+
+  String get coach_cardBodyOff =>
+      'Sabah günlüğünle 6 haftalık uyku penceresi programı.';
+
+  String coach_cardBodyOn(String week, String range) => '$week · $range';
+
+  String get coach_settingsOff => 'Kapalı';
+
+  // Gece sesleri
+
+  String get nightSounds_title => 'Gece sesleri';
+
+  String get nightSounds_settingRow => 'Gece sesleri (ses seviyesi)';
+
+  String get nightSounds_settingLocked => 'Premium';
+
+  String get nightSounds_introTitle => 'Gece sesleri';
+
+  String get nightSounds_introBody =>
+      'Uyku modunda mikrofonla yalnız ses seviyesi ölçülür; ses kaydedilmez, '
+      'hiçbir ses dosyası saklanmaz.\n\n'
+      'Ölçüm pil tüketir: telefonu şarja takılı tut ve yatağın yanına, '
+      'yastığına yakın koy.\n\n'
+      'Devam edersen mikrofon izni istenir.';
+
+  String get nightSounds_introConfirm => 'Devam et';
+
+  String get nightSounds_denied =>
+      'Mikrofon izni verilmedi; gece sesleri kapalı kaldı. İzni sistem '
+      'ayarlarından açabilirsin.';
+
+  String get nightSounds_measuring => 'Ses seviyesi ölçülüyor';
+
+  String get nightSounds_source => 'Ses seviyesinden tahmini';
+
+  String nightSounds_events(int count) =>
+      count == 0 ? 'Ses olayı yok' : '$count ses olayı';
+
+  String nightSounds_snoring(String duration) =>
+      'Horlama olabilir: ~$duration (tahmini)';
+
+  String get nightSounds_noSnoring => 'Horlama işareti yok (tahmini)';
+
+  String get nightSounds_legendEvent => 'Ses olayı';
+
+  String get nightSounds_legendSnoring => 'Horlama olabilir';
+
+  String get nightSounds_legendQuiet => 'Sessiz';
+
+  String get nightSounds_note =>
+      'Yalnız ses seviyesi ölçüldü; ses kaydedilmedi. Bu bir tanı değildir.';
+
+  String get nightSounds_lockTitle => 'Gece sesleri Premium ile';
+
+  String get nightSounds_lockBody =>
+      'Gece boyunca ses seviyesi, ses olayları ve horlama olabilir tahmini '
+      'Premium ile açılır.';
+
+  String nightSounds_semantic(int minutes, int events, int snoringMinutes) =>
+      'Gece sesleri grafiği: $minutes dakika, $events ses olayı, horlama '
+      'olabilir $snoringMinutes dakika (tahmini).';
 }

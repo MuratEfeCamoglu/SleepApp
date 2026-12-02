@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:uyku/core/router/transitions.dart';
 import 'package:uyku/debug/component_gallery_screen.dart';
 import 'package:uyku/features/chronotype/presentation/chronotype_screen.dart';
+import 'package:uyku/features/coach/presentation/coach_screen.dart';
 import 'package:uyku/features/dreams/presentation/dream_detail_screen.dart';
 import 'package:uyku/features/dreams/presentation/dream_interpret_screen.dart';
 import 'package:uyku/features/dreams/presentation/dreams_screen.dart';
+import 'package:uyku/features/energy/presentation/energy_screen.dart';
 import 'package:uyku/features/health/presentation/health_check_screen.dart';
 import 'package:uyku/features/health/presentation/health_screen.dart';
 import 'package:uyku/features/onboarding/presentation/onboarding_screen.dart';
@@ -47,6 +49,8 @@ abstract final class AppRoutes {
   static const healthCheck = '/health/check';
   static const dreams = '/dreams';
   static const dreamInterpret = '/dreams/interpret';
+  static const energy = '/energy';
+  static const coach = '/coach';
 
   /// Kurulum bitmeden açılabilen rotalar.
   static const Set<String> beforeOnboarding = {onboarding, chronotype};
@@ -202,6 +206,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.healthCheck,
         pageBuilder: (context, state) =>
             fadeSlidePage(state: state, child: const HealthCheckScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.energy,
+        pageBuilder: (context, state) =>
+            fadeSlidePage(state: state, child: const EnergyScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.coach,
+        pageBuilder: (context, state) =>
+            fadeSlidePage(state: state, child: const CoachScreen()),
       ),
       GoRoute(
         path: AppRoutes.routine,

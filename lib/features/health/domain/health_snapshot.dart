@@ -190,7 +190,7 @@ int computeSleepDebt(List<SleepEntry> nights, int goalMinutes) {
   final sorted = [...nights]..sort((a, b) => a.night.compareTo(b.night));
   var debt = 0;
   for (final e in sorted) {
-    final diff = goalMinutes - e.durationMinutes;
+    final diff = goalMinutes - e.totalSleepMinutes;
     if (diff > 0) {
       debt += diff;
     } else {
@@ -286,7 +286,7 @@ HealthSnapshot? computeHealthSnapshot(
   final goal = settings.goalMinutes;
 
   final average =
-      window.fold<int>(0, (s, e) => s + e.durationMinutes) / window.length;
+      window.fold<int>(0, (s, e) => s + e.totalSleepMinutes) / window.length;
   final ratio = goal <= 0 ? 1.0 : average / goal;
   final durationPoints =
       ((ratio - HealthRules.durationZero) /

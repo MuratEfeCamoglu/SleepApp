@@ -1,13 +1,18 @@
 import 'package:uyku/features/sleep_log/domain/sleep_entry.dart';
 
 /// CSV başlık satırı (makine okunur; sütun adları sabittir, çevrilmez).
+/// Sabah günlüğü ve evre sütunları sona eklenir; ilk sekiz sütun eski
+/// sürümle aynıdır.
 const csvHeader =
-    'gece,yatis,uyanis,sure_dk,uyanis_hissi,etkenler,ruya_turu,not';
+    'gece,yatis,uyanis,sure_dk,uyanis_hissi,etkenler,ruya_turu,not,'
+    'dalma_dk,uyanma_sayisi,uyanik_dk,verim,evre_kaynagi';
 
 /// Tüm kayıtları RFC 4180 CSV metnine çevirir: satırlar geceye göre artan,
 /// satır sonu `\r\n`. Yatış ve uyanış yerel saatle ISO 8601
-/// (`2026-09-24T23:15`), etkenler `;` ile birleşik enum adlarıdır.
-/// Boş listede yalnızca başlık satırı döner.
+/// (`2026-09-24T23:15`), etkenler `;` ile birleşik enum adlarıdır. Girilmemiş
+/// sabah günlüğü alanları ve verim boş kalır; `evre_kaynagi` enum adıdır
+/// (`duration`, `diary`, `movement`, `health`). Boş listede yalnızca başlık
+/// satırı döner.
 String entriesToCsv(List<SleepEntry> entries) {
   final sorted = [...entries]..sort((a, b) => a.id.compareTo(b.id));
   final buffer = StringBuffer()
@@ -23,6 +28,11 @@ String entriesToCsv(List<SleepEntry> entries) {
       e.factors.map((f) => f.name).join(';'),
       e.dreamKind?.name ?? '',
       e.note,
+      e.latencyMinutes?.toString() ?? '',
+      e.awakenings?.toString() ?? '',
+      e.wasoMinutes?.toString() ?? '',
+      e.efficiencyPercent?.toString() ?? '',
+      e.stageSource.name,
     ];
     buffer
       ..write(fields.map(_escape).join(','))

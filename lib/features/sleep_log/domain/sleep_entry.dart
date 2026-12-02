@@ -1,7 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:uyku/features/sleep_log/domain/dream_tags.dart';
+import 'package:uyku/features/sleep_log/domain/sleep_stages.dart';
+import 'package:uyku/features/sleep_log/domain/stage_source.dart';
 
 export 'package:uyku/features/sleep_log/domain/dream_tags.dart';
+export 'package:uyku/features/sleep_log/domain/sleep_stages.dart';
+export 'package:uyku/features/sleep_log/domain/stage_source.dart';
 
 /// Uyanış hissi — Kaydet ekranındaki 5 chip, kötüden iyiye.
 enum WakeMood { exhausted, tired, normal, refreshed, great }
@@ -33,6 +39,12 @@ class SleepEntry {
     this.note = '',
     this.dreamKind,
     this.dreamEmotions = const <DreamEmotion>[],
+    this.latencyMinutes,
+    this.awakenings,
+    this.wasoMinutes,
+    this.stageSource = StageSource.duration,
+    this.measuredStages,
+    this.diaryFromMovement = false,
   });
 
   factory SleepEntry.fromJson(Map<String, dynamic> json) => SleepEntry(
@@ -51,6 +63,16 @@ class SleepEntry {
       for (final e in json['dreamEmotions'] as List<dynamic>? ?? const [])
         ?DreamEmotion.values.asNameMap()[e],
     ],
+    latencyMinutes: (json['latency'] as num?)?.toInt(),
+    awakenings: (json['awakenings'] as num?)?.toInt(),
+    wasoMinutes: (json['waso'] as num?)?.toInt(),
+    stageSource:
+        StageSource.values.asNameMap()[json['stageSource']] ??
+        StageSource.duration,
+    measuredStages: json['stages'] is Map<String, dynamic>
+        ? SleepStages.fromJson(json['stages'] as Map<String, dynamic>)
+        : null,
+    diaryFromMovement: json['diaryFromMovement'] as bool? ?? false,
   );
 
   /// Kayıt, yatış ve uyanıştan geceyi hesaplayarak oluşturulur.
@@ -82,6 +104,28 @@ class SleepEntry {
   /// Rüyada hissedilen duygular (enum sırasıyla); boş olabilir.
   final List<DreamEmotion> dreamEmotions;
 
+  /// Sabah günlüğü: uykuya dalma süresi (dk); null = girilmedi.
+  final int? latencyMinutes;
+
+  /// Sabah günlüğü: gece kaç kez uyanıldı; null = girilmedi.
+  final int? awakenings;
+
+  /// Sabah günlüğü: dalıştan sonra toplam uyanık süre (dk); null = girilmedi.
+  final int? wasoMinutes;
+
+  /// Evrelerin kaynağı (bkz. [stagesOf]).
+  final StageSource stageSource;
+
+  /// Hareket veya sağlık kaynağından gelen evre toplamları; null ise evreler
+  /// [totalSleepMinutes]'tan tahmin edilir.
+  final SleepStages? measuredStages;
+
+  /// Sabah günlüğü alanları ([latencyMinutes], [awakenings], [wasoMinutes])
+  /// kullanıcıdan değil, Uyku modunun hareket tahmininden mi geldi? Aynı
+  /// gece yeniden takip edilince bu değerler yeniden hesaplanır; kullanıcının
+  /// girdiği değerler ise korunur.
+  final bool diaryFromMovement;
+
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
     'bedtime': bedtime.toIso8601String(),
@@ -92,11 +136,18 @@ class SleepEntry {
     if (dreamKind != null) 'dreamKind': dreamKind!.name,
     if (dreamEmotions.isNotEmpty)
       'dreamEmotions': dreamEmotions.map((e) => e.name).toList(),
+    if (latencyMinutes != null) 'latency': latencyMinutes,
+    if (awakenings != null) 'awakenings': awakenings,
+    if (wasoMinutes != null) 'waso': wasoMinutes,
+    if (stageSource != StageSource.duration) 'stageSource': stageSource.name,
+    if (measuredStages != null) 'stages': measuredStages!.toJson(),
+    if (diaryFromMovement) 'diaryFromMovement': true,
   };
 
   static const _unset = Object();
 
-  /// [dreamKind] için `null` vermek alanı temizler; vermemek korur.
+  /// [dreamKind], sabah günlüğü alanları ve [measuredStages] için `null`
+  /// vermek alanı temizler; vermemek korur.
   SleepEntry copyWith({
     String? id,
     DateTime? bedtime,
@@ -106,6 +157,12 @@ class SleepEntry {
     String? note,
     Object? dreamKind = _unset,
     List<DreamEmotion>? dreamEmotions,
+    Object? latencyMinutes = _unset,
+    Object? awakenings = _unset,
+    Object? wasoMinutes = _unset,
+    StageSource? stageSource,
+    Object? measuredStages = _unset,
+    bool? diaryFromMovement,
   }) => SleepEntry(
     id: id ?? this.id,
     bedtime: bedtime ?? this.bedtime,
@@ -117,6 +174,20 @@ class SleepEntry {
         ? this.dreamKind
         : dreamKind as DreamKind?,
     dreamEmotions: dreamEmotions ?? this.dreamEmotions,
+    latencyMinutes: identical(latencyMinutes, _unset)
+        ? this.latencyMinutes
+        : latencyMinutes as int?,
+    awakenings: identical(awakenings, _unset)
+        ? this.awakenings
+        : awakenings as int?,
+    wasoMinutes: identical(wasoMinutes, _unset)
+        ? this.wasoMinutes
+        : wasoMinutes as int?,
+    stageSource: stageSource ?? this.stageSource,
+    measuredStages: identical(measuredStages, _unset)
+        ? this.measuredStages
+        : measuredStages as SleepStages?,
+    diaryFromMovement: diaryFromMovement ?? this.diaryFromMovement,
   );
 
   @override
@@ -130,7 +201,13 @@ class SleepEntry {
           listEquals(other.factors, factors) &&
           other.note == note &&
           other.dreamKind == dreamKind &&
-          listEquals(other.dreamEmotions, dreamEmotions);
+          listEquals(other.dreamEmotions, dreamEmotions) &&
+          other.latencyMinutes == latencyMinutes &&
+          other.awakenings == awakenings &&
+          other.wasoMinutes == wasoMinutes &&
+          other.stageSource == stageSource &&
+          other.measuredStages == measuredStages &&
+          other.diaryFromMovement == diaryFromMovement;
 
   @override
   int get hashCode => Object.hash(
@@ -142,15 +219,53 @@ class SleepEntry {
     note,
     dreamKind,
     Object.hashAll(dreamEmotions),
+    latencyMinutes,
+    awakenings,
+    wasoMinutes,
+    stageSource,
+    measuredStages,
+    diaryFromMovement,
   );
 
   @override
   String toString() =>
       'SleepEntry(id: $id, bedtime: $bedtime, wake: $wake, mood: $mood, '
       'factors: $factors, note: $note, dreamKind: $dreamKind, '
-      'dreamEmotions: $dreamEmotions)';
+      'dreamEmotions: $dreamEmotions, latencyMinutes: $latencyMinutes, '
+      'awakenings: $awakenings, wasoMinutes: $wasoMinutes, '
+      'stageSource: $stageSource, measuredStages: $measuredStages, '
+      'diaryFromMovement: $diaryFromMovement)';
 
+  /// Yatakta geçen süre (dk): uyanış − yatış.
   int get durationMinutes => wake.difference(bedtime).inMinutes;
+
+  /// Yatakta geçen süre; [durationMinutes] ile aynıdır.
+  int get timeInBedMinutes => durationMinutes;
+
+  /// Sabah günlüğünden dalma veya uyanık süresi girildi mi?
+  bool get hasDiary => latencyMinutes != null || wasoMinutes != null;
+
+  /// Kullanıcı sabah günlüğünden en az bir alanı kendisi girdi mi?
+  /// (Hareketten doldurulan değerler sayılmaz.)
+  bool get hasUserDiary =>
+      !diaryFromMovement &&
+      (latencyMinutes != null || awakenings != null || wasoMinutes != null);
+
+  /// Toplam uyku (TST, dk): yatakta süre − dalma − uyanık; 0'ın altına
+  /// inmez. Alanlar girilmediyse yatakta geçen süreye eşittir.
+  int get totalSleepMinutes => !hasDiary
+      ? durationMinutes
+      : math.max(
+          0,
+          durationMinutes - (latencyMinutes ?? 0) - (wasoMinutes ?? 0),
+        );
+
+  /// Uyku verimi (%): TST / yatakta süre · 100, yuvarlanır. Dalma veya
+  /// uyanık süre girilmediyse ya da süre 0 ise null.
+  int? get efficiencyPercent {
+    if (!hasDiary || durationMinutes <= 0) return null;
+    return (totalSleepMinutes / durationMinutes * 100).round();
+  }
 
   /// Gecenin başladığı akşamın tarihi ([id]'den).
   DateTime get night => DateTime.parse(id);
@@ -175,3 +290,8 @@ String nightKey(DateTime night) {
 /// [day] tarihine gün ekler; yaz saati geçişlerinden etkilenmez.
 DateTime addDays(DateTime day, int days) =>
     DateTime(day.year, day.month, day.day + days);
+
+/// Bir gecenin evreleri — tek giriş noktası. Hareket veya sağlık kaynağından
+/// saklanan toplamlar varsa onlar, yoksa toplam uykudan (TST) tahmin.
+SleepStages stagesOf(SleepEntry entry) =>
+    entry.measuredStages ?? StageEstimator.estimate(entry.totalSleepMinutes);

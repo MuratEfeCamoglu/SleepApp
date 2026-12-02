@@ -21,6 +21,7 @@ import 'package:uyku/core/widgets/motion.dart';
 import 'package:uyku/core/widgets/pressable.dart';
 import 'package:uyku/core/widgets/screen_header.dart';
 import 'package:uyku/core/widgets/state_views.dart';
+import 'package:uyku/features/coach/presentation/coach_entry_card.dart';
 import 'package:uyku/features/health/domain/health_snapshot.dart';
 import 'package:uyku/features/health/domain/health_tips.dart';
 import 'package:uyku/features/health/presentation/health_providers.dart';
@@ -38,7 +39,11 @@ class HealthScreen extends ConsumerWidget {
     final strings = AppStrings.of(context);
     final snapshot = ref.watch(healthSnapshotProvider);
 
-    final footer = <Widget>[const _CheckCard(), const _Disclaimer()];
+    final footer = <Widget>[
+      const _CheckCard(),
+      const CoachEntryCard(),
+      const _Disclaimer(),
+    ];
 
     return snapshot.when(
       loading: () => FullPage(

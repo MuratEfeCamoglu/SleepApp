@@ -2,14 +2,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:uyku/features/sleep_log/domain/sleep_entry.dart';
-import 'package:uyku/features/sleep_log/domain/sleep_stages.dart';
 
 enum TrendRange { week, month, year }
 
 /// Grafikteki bir bar: bir gece, bir hafta ya da bir ayın ortalaması.
 @immutable
 class TrendBar {
-  const TrendBar({required this.start, required this.minutes, this.index = 0});
+  const TrendBar({
+    required this.start,
+    required this.minutes,
+    this.index = 0,
+    this.averageStages,
+  });
 
   /// Dönemin ilk gecesi.
   final DateTime start;
@@ -20,7 +24,12 @@ class TrendBar {
   /// Aylık görünümde hafta sırası (1 tabanlı).
   final int index;
 
-  SleepStages get stages => StageEstimator.estimate(minutes ?? 0);
+  /// Dönemdeki gecelerin `stagesOf` ortalaması; dönemde yalnız süreden
+  /// tahminli geceler varsa null (ortalama süreden tahmin, eski davranış).
+  final SleepStages? averageStages;
+
+  SleepStages get stages =>
+      averageStages ?? StageEstimator.estimate(minutes ?? 0);
 }
 
 @immutable
@@ -69,6 +78,30 @@ abstract final class TrendAggregator {
         : (list.fold<int>(0, (s, e) => s + e.durationMinutes) / list.length)
               .round();
 
+    SleepStages? stagesAvg(List<SleepEntry> list) {
+      // Yalnız süreden tahmin edilen gecelerde eski davranış birebir: evreler
+      // ortalama süreden tahmin edilir (tahmin doğrusal olmadığından gece
+      // tahminlerinin ortalaması ondan birkaç dakika sapabilir).
+      if (list.every((e) => e.measuredStages == null && !e.hasDiary)) {
+        return null;
+      }
+      var deep = 0;
+      var rem = 0;
+      var light = 0;
+      for (final e in list) {
+        final st = stagesOf(e);
+        deep += st.deep;
+        rem += st.rem;
+        light += st.light;
+      }
+      final n = list.length;
+      return SleepStages(
+        deep: (deep / n).round(),
+        rem: (rem / n).round(),
+        light: (light / n).round(),
+      );
+    }
+
     final List<TrendBar> bars;
     final List<SleepEntry> current;
     final List<SleepEntry> previous;
@@ -80,6 +113,7 @@ abstract final class TrendAggregator {
             TrendBar(
               start: addDays(first, i),
               minutes: byNight[nightKey(addDays(first, i))]?.durationMinutes,
+              averageStages: stagesAvg([?byNight[nightKey(addDays(first, i))]]),
             ),
         ];
         current = between(first, lastNight);
@@ -94,6 +128,9 @@ abstract final class TrendAggregator {
               minutes: avg(
                 between(addDays(first, w * 7), addDays(first, w * 7 + 6)),
               ),
+              averageStages: stagesAvg(
+                between(addDays(first, w * 7), addDays(first, w * 7 + 6)),
+              ),
             ),
         ];
         current = between(first, lastNight);
@@ -105,6 +142,12 @@ abstract final class TrendAggregator {
             TrendBar(
               start: DateTime(year, m),
               minutes: avg(
+                between(
+                  DateTime(year, m),
+                  _min(DateTime(year, m + 1, 0), lastNight),
+                ),
+              ),
+              averageStages: stagesAvg(
                 between(
                   DateTime(year, m),
                   _min(DateTime(year, m + 1, 0), lastNight),

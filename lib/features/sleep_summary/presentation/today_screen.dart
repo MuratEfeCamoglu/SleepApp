@@ -18,13 +18,19 @@ import 'package:uyku/core/widgets/screen_header.dart';
 import 'package:uyku/core/widgets/sleep_ring_chart.dart';
 import 'package:uyku/core/widgets/stage_metric_tile.dart';
 import 'package:uyku/core/widgets/state_views.dart';
+import 'package:uyku/features/energy/presentation/energy_ui.dart';
 import 'package:uyku/features/health/presentation/health_ui.dart';
 import 'package:uyku/features/settings/presentation/settings_controller.dart';
+import 'package:uyku/features/sleep_log/domain/sleep_entry.dart';
+import 'package:uyku/features/sleep_log/presentation/morning_diary.dart';
 import 'package:uyku/features/sleep_log/presentation/sleep_log_providers.dart';
 import 'package:uyku/features/sleep_summary/domain/today_summary.dart';
 import 'package:uyku/features/sleep_summary/presentation/app_shell.dart';
 import 'package:uyku/features/sleep_summary/presentation/today_providers.dart';
 import 'package:uyku/features/streaks/presentation/badges_screen.dart';
+import 'package:uyku/features/track_sleep/presentation/hypnogram_card.dart';
+import 'package:uyku/features/track_sleep/presentation/night_sounds_card.dart';
+import 'package:uyku/features/track_sleep/presentation/sound_providers.dart';
 import 'package:uyku/features/track_sleep/presentation/track_controller.dart';
 import 'package:uyku/features/weekly_report/presentation/weekly_report_screen.dart';
 
@@ -80,6 +86,21 @@ class TodayScreen extends ConsumerWidget {
                 const WeeklyReportCard(),
                 _Rings(summary: s),
                 _StageTiles(summary: s),
+                if (s.entry!.efficiencyPercent != null)
+                  SurfaceCard(
+                    radius: AppRadius.lgAll,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: SleepEfficiencyRows(entry: s.entry!),
+                  ),
+                if (s.entry!.stageSource == StageSource.movement ||
+                    s.entry!.stageSource == StageSource.health)
+                  HypnogramCard(entry: s.entry!),
+                // Ses verisi yoksa boşluk bırakmamak için burada süzülür.
+                if (ref.watch(nightSoundsProvider(s.entry!.id)).value != null)
+                  NightSoundsCard(nightId: s.entry!.id),
                 if (s.weekDelta != null)
                   Align(
                     alignment: Alignment.centerLeft,
@@ -92,6 +113,7 @@ class TodayScreen extends ConsumerWidget {
                   ),
                 const StreakCard(),
                 const HealthSummaryCard(),
+                const EnergyNextCard(),
                 _TipCard(summary: s),
               ],
             ),
@@ -213,7 +235,7 @@ class _StageTiles extends StatelessWidget {
       (strings.stage_deep, st.deep, SleepStageColors.ember),
       (strings.stage_light, st.light, colors.espressoSoft),
     ];
-    return Row(
+    final row = Row(
       children: [
         for (var i = 0; i < tiles.length; i++) ...[
           if (i > 0) const SizedBox(width: AppSpacing.smPlus),
@@ -226,6 +248,19 @@ class _StageTiles extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+    final entry = summary.entry;
+    if (entry == null) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          entryStageSourceLabel(strings, entry),
+          style: context.text.caption.copyWith(color: colors.textSecondary),
+        ),
       ],
     );
   }

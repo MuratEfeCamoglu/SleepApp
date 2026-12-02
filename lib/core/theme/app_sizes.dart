@@ -76,4 +76,21 @@ abstract final class AppSizes {
   static const double skeletonCard = 160;
   static const double skeletonMedium = 120;
   static const double skeletonRow = 88;
+
+  /// Hipnogram satır yüksekliği (4 satır: Uyanık, REM, Hafif, Derin) ve
+  /// satır içindeki blok oranı.
+  static const double hypnogramRow = 28;
+  static const double hypnogramBlock = 0.62;
+
+  /// Hareket grafiği (dakikalık sayım) yüksekliği.
+  static const double movementChart = 64;
+
+  /// Enerji planı eğrisi: grafik yüksekliği, çizgi kalınlığı, yumuşatma.
+  static const double energyChart = 160;
+  static const double energyLine = 3;
+  static const double energyCurveSmoothness = 0.3;
+
+  /// Uyku penceresi koçu: 7 gecelik verim grafiği ve çubuk genişliği.
+  static const double coachChart = 96;
+  static const double coachBar = 18;
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:uyku/features/sleep_log/domain/sleep_entry.dart';
-import 'package:uyku/features/sleep_log/domain/sleep_stages.dart';
 import 'package:uyku/features/trends/domain/trend_aggregator.dart';
 
 /// Bu geceki öneri türü.
@@ -69,7 +68,7 @@ class TodaySummary {
     return TodaySummary(
       entry: entry,
       isLastNight: entry != null && entry.night == lastNight,
-      stages: StageEstimator.estimate(entry?.durationMinutes ?? 0),
+      stages: entry == null ? SleepStages.zero : stagesOf(entry),
       goalMinutes: goalMinutes,
       weekDelta: week.delta,
       tip: tip,

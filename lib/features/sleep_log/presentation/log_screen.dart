@@ -21,6 +21,7 @@ import 'package:uyku/features/dreams/domain/dream_journal.dart';
 import 'package:uyku/features/dreams/presentation/dream_ui.dart';
 import 'package:uyku/features/sleep_log/domain/sleep_entry.dart';
 import 'package:uyku/features/sleep_log/presentation/log_editor.dart';
+import 'package:uyku/features/sleep_log/presentation/morning_diary.dart';
 import 'package:uyku/features/sleep_log/presentation/sleep_log_providers.dart';
 import 'package:uyku/features/sleep_summary/presentation/app_shell.dart';
 import 'package:uyku/features/track_sleep/presentation/track_controller.dart';
@@ -120,6 +121,10 @@ class _LogScreenState extends ConsumerState<LogScreen> {
             _TimesCard(draft: draft),
             _Moods(draft: draft),
             _Factors(draft: draft),
+            MorningDiarySection(
+              key: ValueKey(('diary', draft.entry.id)),
+              draft: draft,
+            ),
             // Bekleyen rüya taslağı gelince/temizlenince alan yeniden dolar.
             _DreamNote(
               key: ValueKey((

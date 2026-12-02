@@ -45,6 +45,12 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Apple Sağlık'taki uyku kayıtlarını (yatış, uyanış ve uyku evreleri) okuyup gecelerine eklemek için kullanılır. Yalnız okunur; Apple Sağlık'a hiçbir şey yazılmaz.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Uyku modunda yalnız ses seviyesini ölçmek için; ses kaydedilmez.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Uyku modunda telefonun hareketini ölçerek uyku evrelerini tahmin etmek için kullanılır. Veri cihazında kalır.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

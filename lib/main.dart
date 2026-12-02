@@ -11,7 +11,13 @@ import 'package:uyku/core/strings/app_strings.dart';
 import 'package:uyku/core/theme/app_theme.dart';
 import 'package:uyku/features/settings/domain/user_settings.dart';
 import 'package:uyku/features/settings/presentation/settings_controller.dart';
+import 'package:uyku/features/sleep_log/data/health_sleep_source.dart';
+import 'package:uyku/features/sleep_log/presentation/health_import_controller.dart';
 import 'package:uyku/features/sleep_log/presentation/sleep_log_providers.dart';
+import 'package:uyku/features/track_sleep/data/movement_recorder.dart';
+import 'package:uyku/features/track_sleep/data/sound_level_recorder.dart';
+import 'package:uyku/features/track_sleep/presentation/movement_providers.dart';
+import 'package:uyku/features/track_sleep/presentation/sound_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +31,24 @@ Future<void> main() async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         notificationServiceProvider.overrideWithValue(notifications),
+        // Web'de ivmeölçer yok: hareket takibi kapalı kalır.
+        if (!kIsWeb) ...[
+          movementSensorProvider.overrideWithValue(
+            const SensorsPlusMovementSensor(),
+          ),
+          screenWakeProvider.overrideWithValue(const WakelockScreenWake()),
+          // F14: yalnız ses seviyesi (akış modu, dosya yok).
+          soundLevelSourceProvider.overrideWithValue(
+            const RecordSoundLevelSource(),
+          ),
+        ],
+        // Health Connect (Android) / Apple Sağlık (iOS); diğerlerinde no-op.
+        if (!kIsWeb &&
+            (defaultTargetPlatform == TargetPlatform.android ||
+                defaultTargetPlatform == TargetPlatform.iOS))
+          healthSleepSourceProvider.overrideWithValue(
+            PluginHealthSleepSource(),
+          ),
       ],
       child: const UykuApp(),
     ),

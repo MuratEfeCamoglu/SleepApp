@@ -3,7 +3,8 @@ import 'package:uyku/features/sleep_log/domain/sleep_entry.dart';
 /// Kalite ekranındaki 5 grup, iyiden kötüye (fan grafiği sırası).
 enum QualityCategory { restorative, good, fair, fragmented, sleepless }
 
-/// Bir geceyi süre, uyanış hissi ve etkenlere göre sınıflar.
+/// Bir geceyi toplam uyku (TST; sabah günlüğü yoksa yatakta süre), uyanış
+/// hissi ve etkenlere göre sınıflar.
 abstract final class QualityClassifier {
   /// Bu sürenin altı "Uykusuz" sayılır.
   static const int sleeplessBelow = 5 * 60;
@@ -12,7 +13,7 @@ abstract final class QualityClassifier {
   static int score(SleepEntry entry, int goalMinutes) {
     final ratio = goalMinutes <= 0
         ? 1.0
-        : (entry.durationMinutes / goalMinutes).clamp(0.0, 1.0);
+        : (entry.totalSleepMinutes / goalMinutes).clamp(0.0, 1.0);
     final disruptive = entry.factors.where((f) => f.isDisruptive).length;
     final exercise = entry.factors.contains(SleepFactor.exercise) ? 4 : 0;
     final value =
@@ -21,7 +22,7 @@ abstract final class QualityClassifier {
   }
 
   static QualityCategory classify(SleepEntry entry, int goalMinutes) {
-    if (entry.durationMinutes < sleeplessBelow) {
+    if (entry.totalSleepMinutes < sleeplessBelow) {
       return QualityCategory.sleepless;
     }
     final interrupted =

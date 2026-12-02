@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Tahmini evre süreleri (dakika). Toplamı uyku süresine eşittir.
+/// Evre süreleri (dakika). Tahminde toplamı uyku süresine eşittir.
 @immutable
 class SleepStages {
   const SleepStages({
@@ -9,11 +9,25 @@ class SleepStages {
     required this.light,
   });
 
+  factory SleepStages.fromJson(Map<String, dynamic> json) => SleepStages(
+    deep: (json['deep'] as num?)?.toInt() ?? 0,
+    rem: (json['rem'] as num?)?.toInt() ?? 0,
+    light: (json['light'] as num?)?.toInt() ?? 0,
+  );
+
+  static const zero = SleepStages(deep: 0, rem: 0, light: 0);
+
   final int deep;
   final int rem;
   final int light;
 
   int get total => deep + rem + light;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'deep': deep,
+    'rem': rem,
+    'light': light,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -40,7 +54,7 @@ abstract final class StageEstimator {
   static const deepTargetShare = 0.20;
 
   static SleepStages estimate(int minutes) {
-    if (minutes <= 0) return const SleepStages(deep: 0, rem: 0, light: 0);
+    if (minutes <= 0) return SleepStages.zero;
     var deep = 0.0;
     var rem = 0.0;
     var remaining = minutes.toDouble();

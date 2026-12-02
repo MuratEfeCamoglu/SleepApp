@@ -79,6 +79,12 @@ class SettingsController extends Notifier<UserSettings> {
   Future<void> setSmartAlarm({required bool enabled}) =>
       _update(state.copyWith(smartAlarm: enabled));
 
+  Future<void> setMovementTracking({required bool enabled}) =>
+      _update(state.copyWith(movementTracking: enabled));
+
+  Future<void> setNightSounds({required bool enabled}) =>
+      _update(state.copyWith(nightSounds: enabled));
+
   Future<void> setWeekendShift(int minutes) =>
       _update(state.copyWith(weekendShift: minutes), syncReminder: true);
 

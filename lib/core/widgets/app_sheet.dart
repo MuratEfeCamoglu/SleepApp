@@ -70,6 +70,7 @@ Future<bool> confirmSheet(
   required String title,
   required String body,
   required String confirmLabel,
+  String? cancelLabel,
 }) async {
   final result = await showAppSheet<bool>(
     context,
@@ -92,7 +93,7 @@ Future<bool> confirmSheet(
           ),
           const SizedBox(height: AppSpacing.md),
           OutlinePillButton(
-            label: AppStrings.of(context).common_cancel,
+            label: cancelLabel ?? AppStrings.of(context).common_cancel,
             onPressed: () => Navigator.of(context).pop(false),
           ),
         ],

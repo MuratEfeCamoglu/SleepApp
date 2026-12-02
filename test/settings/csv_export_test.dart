@@ -20,6 +20,9 @@ SleepEntry _entry(
   );
 }
 
+/// Sabah günlüğü girilmemiş, süreden tahminli kaydın son beş sütunu.
+const _tail = ',,,,,duration';
+
 List<String> _lines(String csv) {
   expect(csv.endsWith('\r\n'), isTrue);
   return csv.substring(0, csv.length - 2).split('\r\n');
@@ -29,14 +32,16 @@ void main() {
   test('başlık tam olarak beklenen', () {
     expect(
       _lines(entriesToCsv([_entry('2026-09-24')])).first,
-      'gece,yatis,uyanis,sure_dk,uyanis_hissi,etkenler,ruya_turu,not',
+      'gece,yatis,uyanis,sure_dk,uyanis_hissi,etkenler,ruya_turu,not,'
+      'dalma_dk,uyanma_sayisi,uyanik_dk,verim,evre_kaynagi',
     );
   });
 
   test('boş liste → yalnız başlık', () {
     expect(
       entriesToCsv(const []),
-      'gece,yatis,uyanis,sure_dk,uyanis_hissi,etkenler,ruya_turu,not\r\n',
+      'gece,yatis,uyanis,sure_dk,uyanis_hissi,etkenler,ruya_turu,not,'
+      'dalma_dk,uyanma_sayisi,uyanik_dk,verim,evre_kaynagi\r\n',
     );
   });
 
@@ -54,62 +59,62 @@ void main() {
     expect(lines, hasLength(3));
     expect(
       lines[1],
-      '2026-09-24,2026-09-24T23:15,2026-09-25T07:00,465,refreshed,,,',
+      '2026-09-24,2026-09-24T23:15,2026-09-25T07:00,465,refreshed,,,$_tail',
     );
     expect(
       lines[2],
       '2026-09-25,2026-09-25T23:15,2026-09-26T07:00,465,refreshed,'
-      'caffeine;screen,${DreamKind.values.first.name},sakin',
+      'caffeine;screen,${DreamKind.values.first.name},sakin$_tail',
     );
   });
 
   test('rüya alanı olmayan kayıt → boş ruya_turu ve not', () {
     final line = _lines(entriesToCsv([_entry('2026-09-24')]))[1];
-    expect(line.split(','), hasLength(8));
-    expect(line.endsWith(',,'), isTrue);
+    expect(line.split(','), hasLength(13));
+    expect(line.endsWith(',,$_tail'), isTrue);
   });
 
   test('virgül içeren not tırnaklanır', () {
     final line = _lines(entriesToCsv([_entry('2026-09-24', note: 'a, b')]))[1];
-    expect(line.endsWith(',"a, b"'), isTrue);
+    expect(line.endsWith(',"a, b"$_tail'), isTrue);
   });
 
   test('tırnak içeren not tırnaklanır, iç tırnak ikilenir', () {
     final line = _lines(
       entriesToCsv([_entry('2026-09-24', note: 'dedi ki "uç"')]),
     )[1];
-    expect(line.endsWith(',"dedi ki ""uç"""'), isTrue);
+    expect(line.endsWith(',"dedi ki ""uç"""$_tail'), isTrue);
   });
 
   test('satır sonu içeren not tırnaklanır', () {
     final csv = entriesToCsv([_entry('2026-09-24', note: 'bir\nikii')]);
-    expect(csv.endsWith(',"bir\nikii"\r\n'), isTrue);
+    expect(csv.endsWith(',"bir\nikii"$_tail\r\n'), isTrue);
   });
 
   test('yalnız CR ve CRLF içeren not tırnaklanır', () {
     expect(
       entriesToCsv([_entry('2026-09-24', note: 'a\rb')]),
-      endsWith(',"a\rb"\r\n'),
+      endsWith(',"a\rb"$_tail\r\n'),
     );
     expect(
       entriesToCsv([_entry('2026-09-24', note: 'a\r\nb')]),
-      endsWith(',"a\r\nb"\r\n'),
+      endsWith(',"a\r\nb"$_tail\r\n'),
     );
   });
 
   test('baştaki/sondaki boşluk tırnakla korunur', () {
     expect(
       _lines(entriesToCsv([_entry('2026-09-24', note: ' a')]))[1],
-      endsWith(',refreshed,,," a"'),
+      endsWith(',refreshed,,," a"$_tail'),
     );
     expect(
       _lines(entriesToCsv([_entry('2026-09-24', note: 'a ')]))[1],
-      endsWith(',"a "'),
+      endsWith(',"a "$_tail'),
     );
     // Ortadaki boşluk tırnak gerektirmez.
     expect(
       _lines(entriesToCsv([_entry('2026-09-24', note: 'a b')]))[1],
-      endsWith(',a b'),
+      endsWith(',a b$_tail'),
     );
   });
 
@@ -142,8 +147,8 @@ void main() {
     expect(rows.first, csvHeader.split(','));
     expect(rows, hasLength(notes.length + 1));
     for (var i = 0; i < notes.length; i++) {
-      expect(rows[i + 1], hasLength(8));
-      expect(rows[i + 1].last, notes[i]);
+      expect(rows[i + 1], hasLength(13));
+      expect(rows[i + 1][7], notes[i]);
     }
   });
 
@@ -171,6 +176,30 @@ void main() {
     expect(row[2], '2026-09-25T06:40');
     expect(row[3], '445');
     expect(row[4], WakeMood.normal.name);
+  });
+
+  test('sabah günlüğü, verim ve evre kaynağı sona eklenir', () {
+    final e = _entry('2026-09-24').copyWith(
+      latencyMinutes: 20,
+      awakenings: 2,
+      wasoMinutes: 25,
+      stageSource: StageSource.movement,
+    );
+    final row = _parseCsv(entriesToCsv([e]))[1];
+    expect(row, hasLength(13));
+    // 465 dk yatakta, TST 420 → verim %90.
+    expect(row.sublist(8), ['20', '2', '25', '90', 'movement']);
+    // İlk sekiz sütun eski sürümle aynı.
+    expect(
+      row.sublist(0, 8),
+      _parseCsv(entriesToCsv([_entry('2026-09-24')]))[1].sublist(0, 8),
+    );
+  });
+
+  test('yalnız uyanma sayısı girildiyse verim boş', () {
+    final e = _entry('2026-09-24').copyWith(awakenings: 3);
+    final row = _parseCsv(entriesToCsv([e]))[1];
+    expect(row.sublist(8), ['', '3', '', '', 'duration']);
   });
 }
 

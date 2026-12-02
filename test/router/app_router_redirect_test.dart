@@ -22,7 +22,8 @@ import 'package:uyku/features/sleep_log/data/local_sleep_repository.dart';
 import 'package:uyku/features/sleep_log/domain/sleep_entry.dart';
 import 'package:uyku/features/sleep_summary/presentation/app_shell.dart';
 
-/// ISKELET §6'daki yeni rotalar (F9: `/dreams` sekme, `/routine` tam ekran).
+/// ISKELET §6'daki yeni rotalar (F9: `/dreams` sekme, `/routine` tam ekran;
+/// F12 `/energy`, F13 `/coach`).
 final List<String> _newRoutes = [
   AppRoutes.premium,
   AppRoutes.health,
@@ -32,6 +33,8 @@ final List<String> _newRoutes = [
   AppRoutes.dreamInterpret,
   AppRoutes.dreamInterpretNight('2026-10-19'),
   AppRoutes.routine,
+  AppRoutes.energy,
+  AppRoutes.coach,
 ];
 
 Future<GoRouter> _pump(

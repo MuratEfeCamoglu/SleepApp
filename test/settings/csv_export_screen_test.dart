@@ -142,7 +142,7 @@ void main() {
     final csv = clipboard();
     expect(csv, entriesToCsv(_entries));
     expect(csv, startsWith('$csvHeader\r\n2026-10-18,'));
-    expect(csv, endsWith(',"deniz, ""mavi"""\r\n'));
+    expect(csv, endsWith(',"deniz, ""mavi""",,,,,duration\r\n'));
     expect(find.text(_s.export_copied), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

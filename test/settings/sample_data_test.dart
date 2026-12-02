@@ -4,6 +4,7 @@ import 'package:uyku/features/dreams/domain/dream_journal.dart';
 import 'package:uyku/features/dreams/domain/dream_symbols.dart';
 import 'package:uyku/features/settings/domain/sample_data.dart';
 import 'package:uyku/features/settings/domain/user_settings.dart';
+import 'package:uyku/features/sleep_log/domain/movement_stages.dart';
 import 'package:uyku/features/sleep_log/domain/sleep_entry.dart';
 
 void main() {
@@ -45,5 +46,22 @@ void main() {
     expect(i.topSymbols, hasLength(DreamInsightsCalculator.topCount));
     expect(i.nightmareRate, isNotNull);
     expect(i.durationDelta, isNotNull);
+  });
+
+  test('son 10 gece için deterministik hareket; hipnogram çıkar', () {
+    final movement = buildSampleMovement(entries);
+    expect(movement.keys, [for (final e in entries.skip(50)) e.id]);
+    expect(buildSampleMovement(entries), movement);
+    final applied = applySampleMovement(entries, movement);
+    expect(applied.take(50), entries.take(50));
+    for (final e in applied.skip(50)) {
+      final m = movement[e.id]!;
+      expect(m.counts, hasLength(e.durationMinutes));
+      final h = MovementStageEstimator.estimate(m.counts)!;
+      expect(e.stageSource, StageSource.movement);
+      expect(e.measuredStages, h.stages);
+      expect(h.stages.deep, greaterThan(0));
+      expect(h.stages.rem, greaterThan(0));
+    }
   });
 }

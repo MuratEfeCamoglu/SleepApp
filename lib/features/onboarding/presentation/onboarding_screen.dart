@@ -22,6 +22,8 @@ import 'package:uyku/features/onboarding/presentation/goal_stepper.dart';
 import 'package:uyku/features/settings/domain/user_settings.dart';
 import 'package:uyku/features/settings/presentation/settings_controller.dart';
 import 'package:uyku/features/settings/presentation/settings_screen.dart';
+import 'package:uyku/features/sleep_log/data/health_sleep_source.dart';
+import 'package:uyku/features/sleep_log/presentation/health_import_controller.dart';
 
 /// İlk açılış: hedef süre → yatış saati → izinler.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -31,7 +33,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-enum _Permission { unknown, granted, denied }
+enum _Permission { unknown, granted, denied, missing }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   static const _steps = 3;
@@ -40,6 +42,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   late int _goal = ref.read(settingsControllerProvider).goalMinutes;
   late int _bedtime = ref.read(settingsControllerProvider).bedtimeMinute;
   _Permission _permission = _Permission.unknown;
+  _Permission _health = _Permission.unknown;
 
   Future<void> _next() async {
     if (_step < _steps - 1) {
@@ -57,6 +60,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (mounted) {
       setState(
         () => _permission = ok ? _Permission.granted : _Permission.denied,
+      );
+    }
+  }
+
+  /// Sağlık izni; reddedilse de akış sürer.
+  Future<void> _requestHealth() async {
+    final source = ref.read(healthSleepSourceProvider);
+    final available =
+        await source.availability() == HealthAvailability.available;
+    final ok = available && await source.requestPermission();
+    if (mounted) {
+      setState(
+        () => _health = !available
+            ? _Permission.missing
+            : ok
+            ? _Permission.granted
+            : _Permission.denied,
       );
     }
   }
@@ -282,19 +302,44 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               : strings.onboarding_notifBody,
           trailing: notifTrailing,
         ),
-        const SizedBox(height: AppSpacing.md),
-        _PermissionCard(
-          icon: AppIcons.heart,
-          iconColor: SleepStageColors.lavenderDeep,
-          title: strings.onboarding_healthTitle,
-          body: strings.onboarding_healthBody,
-          trailing: Text(
-            strings.onboarding_healthSoon,
-            style: context.text.bodyStrong.copyWith(
-              color: colors.textSecondary,
-            ),
+        // Sağlık uygulaması olmayan platformda (web, masaüstü) kart yok.
+        if (ref.watch(healthSleepSourceProvider).platform !=
+            HealthPlatform.none) ...[
+          const SizedBox(height: AppSpacing.md),
+          _PermissionCard(
+            icon: AppIcons.heart,
+            iconColor: SleepStageColors.lavenderDeep,
+            title: strings.onboarding_healthTitle,
+            body: switch (_health) {
+              _Permission.unknown => strings.healthImport_onboardingBody,
+              _Permission.granted => strings.healthImport_onboardingGranted,
+              _Permission.denied => strings.healthImport_onboardingDenied,
+              _Permission.missing => strings.healthImport_onboardingMissing,
+            },
+            trailing: _health == _Permission.granted
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const AppIcon(
+                        AppIcons.checkBold,
+                        color: SleepStageColors.sageDeep,
+                        size: AppSizes.iconStep,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        strings.onboarding_notifGranted,
+                        style: context.text.bodyStrong.copyWith(
+                          color: colors.sageText,
+                        ),
+                      ),
+                    ],
+                  )
+                : OutlinePillButton(
+                    label: strings.onboarding_notifAllow,
+                    onPressed: _requestHealth,
+                  ),
           ),
-        ),
+        ],
       ],
     );
   }

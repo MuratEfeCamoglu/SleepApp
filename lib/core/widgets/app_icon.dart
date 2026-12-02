@@ -158,6 +158,10 @@ abstract final class AppIcons {
     [_dreamCloud],
     filledDots: [(19.5, 4.5, 1.4), (22, 8.5, 0.9)],
   );
+  static const mic = AppIconData([
+    'M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z',
+    'M6 11.5a6 6 0 0 0 12 0M12 17.5v3M9 20.5h6',
+  ]);
   static const lock = AppIconData([
     'M7 11V8a5 5 0 0 1 10 0v3',
     'M5 11h14v10H5z',

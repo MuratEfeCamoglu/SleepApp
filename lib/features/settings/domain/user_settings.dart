@@ -17,6 +17,8 @@ class UserSettings {
     this.weeklyReport = true,
     this.smartAlarm = true,
     this.weekendShift = 0,
+    this.movementTracking = true,
+    this.nightSounds = false,
   });
 
   factory UserSettings.fromJson(Map<String, dynamic> json) => UserSettings(
@@ -34,6 +36,8 @@ class UserSettings {
     weeklyReport: json['weeklyReport'] as bool? ?? true,
     smartAlarm: json['smartAlarm'] as bool? ?? true,
     weekendShift: (json['weekendShift'] as num?)?.toInt() ?? 0,
+    movementTracking: json['movementTracking'] as bool? ?? true,
+    nightSounds: json['nightSounds'] as bool? ?? false,
   );
 
   final int goalMinutes;
@@ -57,6 +61,13 @@ class UserSettings {
   /// Cuma ve cumartesi geceleri yatış ve uyanış bu kadar dakika kayar.
   final int weekendShift;
 
+  /// Uyku modunda telefon hareketiyle evre tahmini (web'de etkisiz).
+  final bool movementTracking;
+
+  /// Uyku modunda mikrofonla yalnız ses seviyesi ölçümü (F14, premium;
+  /// varsayılan kapalı, web'de etkisiz). Ses kaydedilmez.
+  final bool nightSounds;
+
   Map<String, dynamic> toJson() => <String, dynamic>{
     'goalMinutes': goalMinutes,
     'bedtimeMinute': bedtimeMinute,
@@ -68,6 +79,8 @@ class UserSettings {
     'weeklyReport': weeklyReport,
     'smartAlarm': smartAlarm,
     'weekendShift': weekendShift,
+    'movementTracking': movementTracking,
+    'nightSounds': nightSounds,
   };
 
   static const _unset = Object();
@@ -85,6 +98,8 @@ class UserSettings {
     bool? weeklyReport,
     bool? smartAlarm,
     int? weekendShift,
+    bool? movementTracking,
+    bool? nightSounds,
   }) => UserSettings(
     goalMinutes: goalMinutes ?? this.goalMinutes,
     bedtimeMinute: bedtimeMinute ?? this.bedtimeMinute,
@@ -100,6 +115,8 @@ class UserSettings {
     weeklyReport: weeklyReport ?? this.weeklyReport,
     smartAlarm: smartAlarm ?? this.smartAlarm,
     weekendShift: weekendShift ?? this.weekendShift,
+    movementTracking: movementTracking ?? this.movementTracking,
+    nightSounds: nightSounds ?? this.nightSounds,
   );
 
   @override
@@ -115,7 +132,9 @@ class UserSettings {
           other.chronotype == chronotype &&
           other.weeklyReport == weeklyReport &&
           other.smartAlarm == smartAlarm &&
-          other.weekendShift == weekendShift;
+          other.weekendShift == weekendShift &&
+          other.movementTracking == movementTracking &&
+          other.nightSounds == nightSounds;
 
   @override
   int get hashCode => Object.hash(
@@ -129,6 +148,8 @@ class UserSettings {
     weeklyReport,
     smartAlarm,
     weekendShift,
+    movementTracking,
+    nightSounds,
   );
 
   static const int defaultGoal = 8 * 60;

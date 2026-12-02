@@ -167,7 +167,7 @@ Bu bölümün kapsamı, formülleri ve kabul kriterleri [`ISKELET.md`](ISKELET.m
 - Her yorum ekranında: "Rüya yorumları eğlence ve öz-yansıtma içindir; bilimsel veya tıbbi değildir."
 
 ### Dışa aktarma
-Ayarlar → Veri → **CSV olarak kopyala** (premium). Başlık: `gece,yatis,uyanis,sure_dk,uyanis_hissi,etkenler,ruya_turu,not`; RFC 4180 kaçırma, CRLF satır sonu.
+Ayarlar → Veri → **CSV olarak kopyala** (premium). Başlık: `gece,yatis,uyanis,sure_dk,uyanis_hissi,etkenler,ruya_turu,not,dalma_dk,uyanma_sayisi,uyanik_dk,verim,evre_kaynagi`; RFC 4180 kaçırma, CRLF satır sonu.
 
 ### Hareket
 Yeni ekranlar ana ekranlarla aynı hareket dilini kullanır: kademeli giriş, sayarak gelen skor, alttan büyüyen grafik çubukları, yöne göre kayan adım geçişleri, Premium açılınca rozet kutlaması ve "Rüyanı yorumla" ikonunda yavaş nefes animasyonu (`AppMotion.ambient`). Hareket azaltma açıkken hepsi son değere atlar.

@@ -20,6 +20,8 @@ import 'package:uyku/core/widgets/screen_header.dart';
 import 'package:uyku/core/widgets/segmented_pill.dart';
 import 'package:uyku/core/widgets/settings_group.dart';
 import 'package:uyku/features/chronotype/presentation/chronotype_screen.dart';
+import 'package:uyku/features/coach/domain/coach_plan.dart';
+import 'package:uyku/features/coach/presentation/coach_providers.dart';
 import 'package:uyku/features/premium/presentation/premium_providers.dart';
 import 'package:uyku/features/routine/presentation/routine_providers.dart';
 import 'package:uyku/features/settings/domain/csv_export.dart';
@@ -27,7 +29,13 @@ import 'package:uyku/features/settings/domain/sample_data.dart';
 import 'package:uyku/features/settings/domain/user_settings.dart';
 import 'package:uyku/features/settings/presentation/goals_screen.dart';
 import 'package:uyku/features/settings/presentation/settings_controller.dart';
+import 'package:uyku/features/sleep_log/data/health_sleep_source.dart';
+import 'package:uyku/features/sleep_log/presentation/health_import_controller.dart';
+import 'package:uyku/features/sleep_log/presentation/health_import_row.dart';
 import 'package:uyku/features/sleep_log/presentation/sleep_log_providers.dart';
+import 'package:uyku/features/track_sleep/presentation/movement_providers.dart';
+import 'package:uyku/features/track_sleep/presentation/night_sounds_setting_row.dart';
+import 'package:uyku/features/track_sleep/presentation/sound_providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -44,6 +52,7 @@ class SettingsScreen extends ConsumerWidget {
     final controller = ref.read(settingsControllerProvider.notifier);
     final premium = ref.watch(isPremiumProvider);
     final entries = ref.watch(sleepLogProvider).value;
+    final coach = ref.watch(coachProvider);
 
     String themeLabel(ThemePreference t) => switch (t) {
       ThemePreference.system => strings.settings_themeSystem,
@@ -128,6 +137,21 @@ class SettingsScreen extends ConsumerWidget {
                   onChanged: (v) => controller.setSmartAlarm(enabled: v),
                 ),
               ),
+              // Web'de ivmeölçer yok: satır gösterilmez.
+              if (!kIsWeb)
+                SettingsRow(
+                  icon: AppIcons.wave,
+                  iconColor: SleepStageColors.sageDeep,
+                  label: strings.stages_settingMovement,
+                  trailing: AppSwitch(
+                    value: s.movementTracking,
+                    semanticLabel: strings.stages_settingMovement,
+                    onChanged: (v) =>
+                        controller.setMovementTracking(enabled: v),
+                  ),
+                ),
+              // Web'de mikrofon ölçümü yok: satır gösterilmez (F14).
+              if (!kIsWeb) const NightSoundsSettingRow(),
               SettingsRow(
                 icon: AppIcons.sparkle,
                 iconColor: SleepStageColors.lavenderDeep,
@@ -140,6 +164,15 @@ class SettingsScreen extends ConsumerWidget {
                 iconColor: SleepStageColors.honeyDeep,
                 label: strings.routine_title,
                 onPressed: () => context.push(AppRoutes.routine),
+              ),
+              SettingsRow(
+                icon: AppIcons.target,
+                iconColor: SleepStageColors.emberDeep,
+                label: strings.coach_title,
+                value: coach == null
+                    ? strings.coach_settingsOff
+                    : strings.coach_week(coach.week, CoachRules.programWeeks),
+                onPressed: () => context.push(AppRoutes.coach),
               ),
               SettingsRow(
                 icon: AppIcons.pen,
@@ -197,6 +230,10 @@ class SettingsScreen extends ConsumerWidget {
           SettingsGroup(
             title: strings.settings_groupData,
             children: [
+              // Sağlık uygulaması yalnız Android ve iOS'ta; web'de satır yok.
+              if (ref.watch(healthSleepSourceProvider).platform !=
+                  HealthPlatform.none)
+                const HealthImportRow(),
               SettingsRow(
                 icon: premium ? AppIcons.layers : AppIcons.lock,
                 iconColor: SleepStageColors.sageDeep,
@@ -232,6 +269,9 @@ class SettingsScreen extends ConsumerWidget {
                   );
                   if (!ok) return;
                   await ref.read(sleepLogProvider.notifier).clearAll();
+                  await ref.read(movementRepositoryProvider).clear();
+                  await ref.read(soundRepositoryProvider).clear();
+                  await ref.read(healthNightRepositoryProvider).clear();
                   await ref.read(routineRepositoryProvider).clear();
                   ref.invalidate(routineProgressProvider);
                 },
@@ -249,11 +289,17 @@ class SettingsScreen extends ConsumerWidget {
                       confirmLabel: strings.settings_sampleConfirm,
                     );
                     if (!ok) return;
+                    final sample = buildSampleEntries(
+                      ref.read(todayProvider),
+                      s,
+                    );
+                    final movement = buildSampleMovement(sample);
+                    await ref
+                        .read(movementRepositoryProvider)
+                        .saveAll(movement);
                     await ref
                         .read(sleepLogProvider.notifier)
-                        .saveAll(
-                          buildSampleEntries(ref.read(todayProvider), s),
-                        );
+                        .saveAll(applySampleMovement(sample, movement));
                     if (context.mounted) {
                       showAppToast(context, strings.settings_sampleDone);
                     }

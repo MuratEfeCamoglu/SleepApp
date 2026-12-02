@@ -179,6 +179,9 @@ class _CompareCard extends StatelessWidget {
       (strings.premium_rowDreamInterviewDeep, false),
       (strings.premium_rowDreamInsights, false),
       (strings.premium_rowExport, false),
+      (strings.premium_rowEnergy, false),
+      (strings.premium_rowCoach, false),
+      (strings.premium_rowNightSounds, false),
     ];
     final columnLabel = text.tileLabel.copyWith(color: colors.textSecondary);
 

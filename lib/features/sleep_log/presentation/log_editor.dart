@@ -14,6 +14,9 @@ class LogDraft {
     this.note = '',
     this.dreamKind,
     this.dreamEmotions = const {},
+    this.latencyMinutes,
+    this.awakenings,
+    this.wasoMinutes,
   });
 
   factory LogDraft.fromEntry(SleepEntry e) => LogDraft(
@@ -23,7 +26,18 @@ class LogDraft {
     note: e.note,
     dreamKind: e.dreamKind,
     dreamEmotions: {...e.dreamEmotions},
+    latencyMinutes: e.latencyMinutes,
+    awakenings: e.awakenings,
+    wasoMinutes: e.wasoMinutes,
   );
+
+  /// Sabah günlüğü sınırları ve adımları (ISKELET F11a).
+  static const latencyMax = 180;
+  static const latencyStep = 5;
+  static const awakeningsMax = 10;
+  static const awakeningsStep = 1;
+  static const wasoMax = 240;
+  static const wasoStep = 5;
 
   /// Uyku modunun kaydettiği gece.
   final SleepEntry entry;
@@ -33,25 +47,59 @@ class LogDraft {
   final DreamKind? dreamKind;
   final Set<DreamEmotion> dreamEmotions;
 
+  /// Sabah günlüğü; null = girilmedi.
+  final int? latencyMinutes;
+  final int? awakenings;
+  final int? wasoMinutes;
+
   DateTime get night => entry.night;
 
-  SleepEntry toEntry() => entry.copyWith(
-    mood: mood,
-    factors: SleepFactor.values.where(factors.contains).toList(),
-    note: note.trim(),
-    dreamKind: dreamKind,
-    dreamEmotions: DreamEmotion.values.where(dreamEmotions.contains).toList(),
-  );
+  bool get hasAnyDiary =>
+      latencyMinutes != null || awakenings != null || wasoMinutes != null;
+
+  /// Günlük alanları kayıttakinden farklı mı (kullanıcı düzenledi mi)?
+  bool get _diaryEdited =>
+      latencyMinutes != entry.latencyMinutes ||
+      awakenings != entry.awakenings ||
+      wasoMinutes != entry.wasoMinutes;
+
+  /// Ölçülen/hareketten kaynak korunur; değilse günlük girildiyse `diary`,
+  /// girilmediyse `duration` (eski davranış). Hareketten doldurulmuş
+  /// değerler düzenlenince ya da temizlenince artık kullanıcınındır.
+  SleepEntry toEntry() {
+    final next = entry.copyWith(
+      diaryFromMovement:
+          entry.diaryFromMovement && !_diaryEdited && hasAnyDiary,
+      mood: mood,
+      factors: SleepFactor.values.where(factors.contains).toList(),
+      note: note.trim(),
+      dreamKind: dreamKind,
+      dreamEmotions: DreamEmotion.values.where(dreamEmotions.contains).toList(),
+      latencyMinutes: latencyMinutes,
+      awakenings: awakenings,
+      wasoMinutes: wasoMinutes,
+    );
+    return switch (next.stageSource) {
+      StageSource.movement || StageSource.health => next,
+      StageSource.duration || StageSource.diary => next.copyWith(
+        stageSource: next.hasDiary ? StageSource.diary : StageSource.duration,
+      ),
+    };
+  }
 
   static const _unset = Object();
 
-  /// [dreamKind] için `null` vermek seçimi kaldırır; vermemek korur.
+  /// [dreamKind] ve sabah günlüğü alanları için `null` vermek seçimi
+  /// kaldırır; vermemek korur.
   LogDraft copyWith({
     WakeMood? mood,
     Set<SleepFactor>? factors,
     String? note,
     Object? dreamKind = _unset,
     Set<DreamEmotion>? dreamEmotions,
+    Object? latencyMinutes = _unset,
+    Object? awakenings = _unset,
+    Object? wasoMinutes = _unset,
   }) => LogDraft(
     entry: entry,
     mood: mood ?? this.mood,
@@ -61,6 +109,15 @@ class LogDraft {
         ? this.dreamKind
         : dreamKind as DreamKind?,
     dreamEmotions: dreamEmotions ?? this.dreamEmotions,
+    latencyMinutes: identical(latencyMinutes, _unset)
+        ? this.latencyMinutes
+        : latencyMinutes as int?,
+    awakenings: identical(awakenings, _unset)
+        ? this.awakenings
+        : awakenings as int?,
+    wasoMinutes: identical(wasoMinutes, _unset)
+        ? this.wasoMinutes
+        : wasoMinutes as int?,
   );
 
   /// Kayıtla aynı içerikte mi? ("Kaydedildi" durumu)
@@ -176,6 +233,24 @@ class LogEditor extends Notifier<LogDraft?> {
     if (!next.remove(emotion)) next.add(emotion);
     state = draft.copyWith(dreamEmotions: next);
   }
+
+  /// Sabah günlüğü: değerler sınırlara kırpılır; null alanı temizler.
+  void setLatency(int? minutes) => state = state?.copyWith(
+    latencyMinutes: minutes?.clamp(0, LogDraft.latencyMax),
+  );
+
+  void setAwakenings(int? count) => state = state?.copyWith(
+    awakenings: count?.clamp(0, LogDraft.awakeningsMax),
+  );
+
+  void setWaso(int? minutes) =>
+      state = state?.copyWith(wasoMinutes: minutes?.clamp(0, LogDraft.wasoMax));
+
+  void clearDiary() => state = state?.copyWith(
+    latencyMinutes: null,
+    awakenings: null,
+    wasoMinutes: null,
+  );
 
   void toggleFactor(SleepFactor factor) {
     final draft = state;

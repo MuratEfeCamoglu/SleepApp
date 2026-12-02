@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uyku/core/strings/app_strings.dart';
@@ -24,6 +26,11 @@ import 'package:uyku/core/widgets/stage_metric_tile.dart';
 import 'package:uyku/core/widgets/state_views.dart';
 import 'package:uyku/features/health/presentation/health_ui.dart';
 import 'package:uyku/features/premium/presentation/premium_gate.dart';
+import 'package:uyku/features/settings/domain/sample_data.dart';
+import 'package:uyku/features/sleep_log/domain/movement_stages.dart';
+import 'package:uyku/features/track_sleep/domain/movement_repository.dart';
+import 'package:uyku/features/track_sleep/presentation/hypnogram_card.dart';
+import 'package:uyku/features/track_sleep/presentation/movement_providers.dart';
 
 /// `/debug/gallery` — imza bileşenleri açık/koyu temada gösterir.
 /// Yalnızca geliştirici içindir; örnek değerler gerçek veri değildir.
@@ -102,6 +109,18 @@ class _ComponentGalleryScreenState extends State<ComponentGalleryScreen> {
     );
   }
 }
+
+/// Galeri hipnogramı için sabit tohumlu örnek gece.
+final NightMovement _sampleMovement = () {
+  final data = MovementNight(
+    start: DateTime(2026, 9, 24, 23),
+    counts: syntheticNightCounts(8 * 60, math.Random(3)),
+  );
+  return NightMovement(
+    data: data,
+    hypnogram: MovementStageEstimator.estimate(data.counts)!,
+  );
+}();
 
 class GalleryRings extends StatefulWidget {
   const GalleryRings({super.key});
@@ -195,6 +214,12 @@ class _GalleryRingsState extends State<GalleryRings> {
         OutlinePillButton(
           label: strings.gallery_replay,
           onPressed: () => setState(() => _replay++),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        // Hipnogram: sentetik 8 saatlik hareket dizisinden (örnek).
+        KeyedSubtree(
+          key: ValueKey(('hypno', _replay)),
+          child: HypnogramPanel.movement(movement: _sampleMovement),
         ),
       ],
     );
