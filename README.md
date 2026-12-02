@@ -17,7 +17,9 @@ Uyku süreni, tahmini uyku evrelerini ve kaliteni gösteren sakin, sıcak ve rek
   <img src="docs/screenshots/track.png" width="200" alt="Uyku modu" />
 </p>
 
-> Görsel ve video, uygulamanın web derlemesinden 390×844 pt çerçevede çekildi. Ekranlardaki kayıtlar yalnızca bu görseller için yüklenmiş **örnek verilerdir**. Görseller Premium dalgasından (Uyku sağlığı, Rüya sekmesi) **öncesine** aittir; alt paneldeki 5. sekme artık "Rüya"dır.
+> Görsel ve video, uygulamanın web derlemesinden 390×844 pt çerçevede çekildi. Ekranlardaki kayıtlar yalnızca bu görseller için yüklenmiş **örnek verilerdir**.
+>
+> **Not:** Görseller Premium dalgasından (Uyku sağlığı, Rüya sekmesi, Premium) **önceki** sürüme aittir. O sürümde alt paneldeki 5. sekme Akşam rutiniydi; şimdi **Rüya** sekmesidir ve rutin tam ekran bir sayfadır. Yeni ekranların görselleri henüz eklenmedi.
 
 ---
 
@@ -56,18 +58,18 @@ Uyku süreni, tahmini uyku evrelerini ve kaliteni gösteren sakin, sıcak ve rek
 
 ### Ana sekmeler
 
-Alt paneldeki beş sekme `StatefulShellRoute` ile durumunu korur: **Bugün · Trendler · Kaydet · Kalite · Rüya**. Ortadaki bal rengi buton Kaydet ekranını açar. Akşam rutini artık tam ekran bir sayfadır (`/routine`; Bugün'deki öneri kartından ve Ayarlar'dan açılır). Aşağıdaki görseller önceki sürüme aittir.
+Alt paneldeki beş sekme `StatefulShellRoute` ile durumunu korur: **Bugün · Trendler · Kaydet · Kalite · Rüya**. Ortadaki bal rengi buton Kaydet ekranını açar. Rüya sekmesinin görseli henüz yok (bkz. yukarıdaki not).
 
-| Bugün | Trendler | Kaydet | Kalite | Rutin (artık tam ekran) |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/today.png" width="160" alt="Bugün" /> | <img src="docs/screenshots/trends.png" width="160" alt="Trendler" /> | <img src="docs/screenshots/log.png" width="160" alt="Kaydet" /> | <img src="docs/screenshots/quality.png" width="160" alt="Uyku kalitesi" /> | <img src="docs/screenshots/routine.png" width="160" alt="Akşam rutini" /> |
-| Halka grafiği, evre kutuları, seri kartı, gece önerisi | Evre grafiği, ortalamalar, etken analizi | Saatler, his, etkenler, rüya notu | 30 gecelik yelpaze ve gruplar | Hatırlatıcı, ilerleme, adımlar |
+| Bugün | Trendler | Kaydet | Kalite |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/today.png" width="180" alt="Bugün" /> | <img src="docs/screenshots/trends.png" width="180" alt="Trendler" /> | <img src="docs/screenshots/log.png" width="180" alt="Kaydet" /> | <img src="docs/screenshots/quality.png" width="180" alt="Uyku kalitesi" /> |
+| Halka grafiği, evre kutuları, seri kartı, gece önerisi | Evre grafiği, ortalamalar, etken analizi | Saatler, his, etkenler, rüya notu | 30 gecelik yelpaze ve gruplar |
 
 ### Tam ekran sayfalar
 
-| Uyku modu | Ayarlar | Hedefler | Haftalık rapor |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/track.png" width="180" alt="Uyku modu" /> | <img src="docs/screenshots/settings.png" width="180" alt="Ayarlar" /> | <img src="docs/screenshots/goals.png" width="180" alt="Hedefler" /> | <img src="docs/screenshots/report.png" width="180" alt="Haftalık rapor" /> |
+| Uyku modu | Akşam rutini | Ayarlar | Hedefler | Haftalık rapor |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/track.png" width="150" alt="Uyku modu" /> | <img src="docs/screenshots/routine.png" width="150" alt="Akşam rutini" /> | <img src="docs/screenshots/settings.png" width="150" alt="Ayarlar" /> | <img src="docs/screenshots/goals.png" width="150" alt="Hedefler" /> | <img src="docs/screenshots/report.png" width="150" alt="Haftalık rapor" /> |
 
 | Rozetler | Uyku sesleri | 4-7-8 nefes | Kronotip testi | Kurulum |
 |:---:|:---:|:---:|:---:|:---:|
@@ -87,14 +89,14 @@ Tema sistem ayarını izler veya Ayarlar'dan elle seçilir. Koyu tema saf siyah 
 - Tarih ve günün saatine göre selam. Sağ üstteki buton Ayarlar'ı açar.
 - 240 pt `SleepRingChart`: dış halka toplam uyku / hedef, orta halka REM, iç halka derin uyku. Halkalar 120 ms arayla 900 ms'de dolar; uçlarında ikonlu rozetler vardır.
 - REM, Derin ve Hafif için `StageMetricTile` kutuları ve geçen haftaya göre fark (`DeltaBadge`).
-- Seri kartı (yeni kazanılan rozet işaretlenir), gecenin hedefine göre öneri ve "Akşam rutinini aç" bağlantısı. Pazar günleri haftalık rapor kartı da çıkar.
+- Seri kartı (yeni kazanılan rozet işaretlenir), altında Uyku sağlığı özet kartı (→ `/health`), gecenin hedefine göre öneri ve "Akşam rutinini aç" bağlantısı. Pazar günleri haftalık rapor kartı da çıkar.
 - Boş, yükleniyor ve hata durumları ayrı ekranlarla tasarlandı.
 
 ### Kaydet (`/log`)
 - Yatış ve uyanış saati ±5 dk adımlarla değişir. Toplam süre anında hesaplanır.
 - "Nasıl uyandın?" için 5 seçenek: Bitkin, Yorgun, Normal, Dinç, Harika.
 - 7 etken: Kafein, Alkol, Geç yemek, Egzersiz, Ekran, Stres, Gürültü.
-- **Rüya günlüğü**: en çok 1000 karakterlik serbest not, kayıtla birlikte saklanır.
+- **Rüya günlüğü**: en çok 1000 karakterlik serbest not, "Rüya türü" (Normal, Berrak, Kabus, Tekrarlayan; tek seçim) ve "Rüyada ne hissettin?" (6 duygu; çoklu seçim). Hepsi kayıtla saklanır. Notu kaydedilmiş gecede "Rüyanı yorumla" bağlantısı çıkar.
 - Her geceye tek kayıt düşer. Kayıt kimliği gecenin tarihidir (`2026-09-24`), aynı geceyi yeniden kaydetmek üzerine yazar. Kaydedince buton adaçayı yeşiliyle "Kaydedildi" olur.
 
 ### Trendler (`/trends`)
@@ -109,6 +111,7 @@ Tema sistem ayarını izler veya Ayarlar'dan elle seçilir. Koyu tema saf siyah 
 - `SleepQualityFanChart`: 120° yelpaze. Dokunulan dilim 8 px dışa kayar ve ipucu gösterir. Hit test açı ve yarıçapla yapılır.
 
 ### Akşam rutini (`/routine`, tam ekran)
+- Bugün'deki "Akşam rutinini aç" bağlantısından ve Ayarlar → Uyku → "Akşam rutini"nden açılır.
 - Yatma vakti hatırlatıcısı (yatıştan 30 dk önce yerel bildirim).
 - İlerleme çubuğu ve 5 işaretlenebilir adım. Adımlar akşama göre saklanır, son 60 akşam tutulur.
 - "Rahatlamana yardım" kartından Uyku sesleri ve 4-7-8 nefes açılır.
@@ -159,7 +162,7 @@ Bu bölümün kapsamı, formülleri ve kabul kriterleri [`ISKELET.md`](ISKELET.m
 ### Rüya (`/dreams` sekmesi, `/dreams/:night`, `/dreams/interpret`)
 - Kaydet ekranında rüya notuna **tür** (normal, berrak, kabus, tekrarlayan) ve **duygu** eklenir.
 - Rüya sekmesi: "Rüyanı yorumla" kartı, içgörü kartı (premium) ve aranabilir/filtrelenebilir günlük.
-- **Sembol yorumu**: 77 sembollük cihaz içi Türkçe sözlük; Türkçe eklere duyarlı, yanlış eşleşmeye karşı istisnalı kelime başı eşleşme.
+- **Sembol yorumu** (`/dreams/:night`): 77 sembollük cihaz içi Türkçe sözlük; Türkçe eklere duyarlı, yanlış eşleşmeye karşı istisnalı kelime başı eşleşme.
 - **Sorulu rüya yorumu**: rüyayı yaz veya günlükten seç → 6 soru (baskın duygu, uyanış hissi, kontrol, tanıdık kişiler, yaşam teması, tekrar) → genel tema, duygu-yaşam bağlantısı, kendine sorabileceklerin ve küçük bir öneri (ör. kabusta "sonunu yeniden yaz", huzursuz uyanışta 4-7-8 nefes). Çıkarım saf ve deterministik bir kural motorudur (`inferDream`), internet gerektirmez. "Kaydet" ile geceye bağlanır.
 - Her yorum ekranında: "Rüya yorumları eğlence ve öz-yansıtma içindir; bilimsel veya tıbbi değildir."
 
@@ -221,7 +224,7 @@ flowchart LR
   P --> R["domain<br/>abstract SleepRepository"]
   R -.uygular.-> L["data<br/>LocalSleepRepository<br/>(shared_preferences)"]
   R -.ileride.-> H["HealthSleepRepository<br/>(HealthKit / Health Connect)"]
-  P --> D["domain hesapları<br/>StageEstimator · QualityClassifier<br/>TrendAggregator · AlarmPlan · Streaks"]
+  P --> D["domain hesapları<br/>StageEstimator · QualityClassifier<br/>TrendAggregator · AlarmPlan · Streaks<br/>HealthSnapshot · readDream · inferDream"]
 ```
 
 - **domain**: değişmez modeller, saf hesaplama sınıfları ve `abstract interface class` repository'ler.
@@ -269,7 +272,7 @@ flutter run                  # bağlı cihaz veya simülatör
 flutter run -d chrome        # web (bildirimler web'de devre dışı)
 ```
 
-İlk açılışta 3 adımlı Kurulum gelir, ardından Bugün ekranı açılır. Grafiklerin dolması için birkaç gece kaydet.
+İlk açılışta 3 adımlı Kurulum gelir, ardından Bugün ekranı açılır. Grafiklerin dolması için birkaç gece kaydet ya da debug derlemede **Ayarlar → Veri → Örnek verilerle doldur** ile son 60 geceyi örnek kayıtlarla doldur (aynı gecelerin üzerine yazar). Premium yüzeyleri görmek için debug derlemede `/premium` ekranındaki "Premium'u dene (geliştirici)" butonunu kullan.
 
 Web derlemesini çevrimdışı ortamda sunmak için CanvasKit'i yerel paketle:
 
