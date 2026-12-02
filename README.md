@@ -1,6 +1,6 @@
 # Uyku — Sleep & Recovery Tracker
 
-Uyku süreni, tahmini uyku evrelerini ve kaliteni gösteren sakin, sıcak ve reklamsız bir uyku takipçisi. Flutter ile yazıldı, arayüz tamamen **Türkçe**dir. Veriler yalnızca cihazda tutulur.
+Uyku süreni, uyku evrelerini ve kaliteni gösteren sakin, sıcak ve reklamsız bir uyku takipçisi. Evreler süreden ya da Uyku modundaki telefon hareketinden tahmin edilir; bir sağlık uygulamasından içe aktarılan gecelerde cihazın ölçtüğü evreler kullanılır. Flutter ile yazıldı, arayüz tamamen **Türkçe**dir. Veriler yalnızca cihazda tutulur.
 
 <p align="center">
   <img src="docs/media/demo.gif" width="300" alt="Uygulama içi gezinti: Bugün, Trendler, Kalite, Rutin ve Kaydet ekranları" />
@@ -19,7 +19,7 @@ Uyku süreni, tahmini uyku evrelerini ve kaliteni gösteren sakin, sıcak ve rek
 
 > Görsel ve video, uygulamanın web derlemesinden 390×844 pt çerçevede çekildi. Ekranlardaki kayıtlar yalnızca bu görseller için yüklenmiş **örnek verilerdir**.
 >
-> **Not:** Görseller Premium dalgasından (Uyku sağlığı, Rüya sekmesi, Premium) **önceki** sürüme aittir. O sürümde alt paneldeki 5. sekme Akşam rutiniydi; şimdi **Rüya** sekmesidir ve rutin tam ekran bir sayfadır. Yeni ekranların görselleri henüz eklenmedi.
+> **Not:** Görseller Premium dalgasından (Uyku sağlığı, Rüya sekmesi, Premium, hipnogram, Enerji planı, Koç, Gece sesleri) **önceki** sürüme aittir. O sürümde alt paneldeki 5. sekme Akşam rutiniydi; şimdi **Rüya** sekmesidir ve rutin tam ekran bir sayfadır. Yeni ekranların görselleri henüz eklenmedi.
 
 ---
 
@@ -30,6 +30,7 @@ Uyku süreni, tahmini uyku evrelerini ve kaliteni gösteren sakin, sıcak ve rek
 - [Açık ve koyu tema](#açık-ve-koyu-tema)
 - [Özellikler ayrıntılı](#özellikler-ayrıntılı)
 - [Premium, Uyku sağlığı ve Rüya](#premium-uyku-sağlığı-ve-rüya)
+- [Ölçüm, enerji ve koç](#ölçüm-enerji-ve-koç)
 - [Teknolojiler](#teknolojiler)
 - [Mimari](#mimari)
 - [Tasarım sistemi](#tasarım-sistemi)
@@ -43,16 +44,19 @@ Uyku süreni, tahmini uyku evrelerini ve kaliteni gösteren sakin, sıcak ve rek
 ## Öne çıkanlar
 
 - **Günlük özet**: toplam uyku, REM ve derin uyku üç iç içe animasyonlu halkada. Hedefe göre dolar ve geçen haftayla karşılaştırılır.
-- **Hızlı kayıt**: yatış ve uyanış saati, uyanma hissi, uykuyu etkileyen etkenler ve rüya günlüğü tek ekranda.
+- **Hızlı kayıt**: yatış ve uyanış saati, uyanma hissi, uykuyu etkileyen etkenler, isteğe bağlı sabah günlüğü (dalma, uyanma, uyanık süre → uyku verimi) ve rüya günlüğü tek ekranda.
 - **Trendler**: hafta, ay ve yıl görünümünde yığılı evre grafiği, hedef çizgisi, ortalama yatış ve uyanış saati.
 - **Uyku kalitesi**: son 30 gecenin beş gruba dağılımı, dokunulabilir yelpaze grafikte.
-- **Uyku modu**: gece boyunca açık kalan koyu ekran, tahmini akıllı alarm penceresi ve basılı tutarak onaylanan "Uyandım".
+- **Uyku modu**: gece boyunca açık kalan koyu ekran, telefon hareketinden dakika dakika evre tahmini (hipnogram), isteğe bağlı gece sesleri (yalnız ses seviyesi), tahmini akıllı alarm penceresi ve basılı tutarak onaylanan "Uyandım".
+- **Sağlık uygulamasından içe aktarma**: Health Connect (Android) ve Apple Sağlık'tan (iOS) son 30 gecenin uyku kayıtları ve ölçülen evreler; yalnız okuma izni.
 - **Akşam rutini**: hatırlatıcı, işaretlenebilir adımlar, uyku sesleri ve 4-7-8 nefes egzersizi.
 - **Uyku sağlığı**: 0–100 skor, 14 gecelik uyku borcu, düzenlilik (SRI) ve sosyal jetlag; ücretsiz 6 soruluk öz-kontrol (tanı koymaz).
 - **Rüya sekmesi**: rüya günlüğü (tür, duygu, arama), 77 sembollük Türkçe sözlükle yorum ve kişiye 6 soru sorup çıkarım yapan **sorulu rüya yorumu**.
-- **Premium**: ayrıntılı sağlık analizi ve öneriler, derin rüya yorumu ve içgörüleri, CSV dışa aktarma. Mağaza bağlantısı henüz yok (fiyat açıkça işaretli placeholder).
+- **Enerji planı**: uyku borcu ve sirkadiyen ritimden bugünün enerji eğrisi; zirve, düşüş, son kafein, şekerleme ve sakinleşme saatleri.
+- **Uyku penceresi koçu**: uyku verimine göre haftalık güncellenen 6 haftalık yatakta kalma programı.
+- **Premium**: ayrıntılı sağlık analizi ve öneriler, derin rüya yorumu ve içgörüleri, hipnogram ayrıntısı, enerji planı, koç, gece sesleri, CSV dışa aktarma. Mağaza bağlantısı henüz yok (fiyat açıkça işaretli placeholder).
 - **Motivasyon**: seriler, 11 rozet ve haftalık rapor.
-- **Gizlilik**: hesap, sunucu ve analitik yok. Her şey cihazdaki `shared_preferences` içinde JSON olarak saklanır.
+- **Gizlilik**: hesap, sunucu ve analitik yok. Her şey cihazdaki `shared_preferences` içinde JSON olarak saklanır. Mikrofonla ses **kaydedilmez**, yalnız ses seviyesi işlenir; sağlık uygulamasına hiçbir şey yazılmaz.
 
 ## Ekranlar
 
@@ -88,14 +92,17 @@ Tema sistem ayarını izler veya Ayarlar'dan elle seçilir. Koyu tema saf siyah 
 ### Bugün (`/`)
 - Tarih ve günün saatine göre selam. Sağ üstteki buton Ayarlar'ı açar.
 - 240 pt `SleepRingChart`: dış halka toplam uyku / hedef, orta halka REM, iç halka derin uyku. Halkalar 120 ms arayla 900 ms'de dolar; uçlarında ikonlu rozetler vardır.
-- REM, Derin ve Hafif için `StageMetricTile` kutuları ve geçen haftaya göre fark (`DeltaBadge`).
-- Seri kartı (yeni kazanılan rozet işaretlenir), altında Uyku sağlığı özet kartı (→ `/health`), gecenin hedefine göre öneri ve "Akşam rutinini aç" bağlantısı. Pazar günleri haftalık rapor kartı da çıkar.
+- REM, Derin ve Hafif için `StageMetricTile` kutuları, altında evrelerin kaynağı ("süreden / hareketten tahmini" ya da "sağlık uygulamasından") ve geçen haftaya göre fark (`DeltaBadge`).
+- Sabah günlüğü girildiyse "Uyuma süresi" ve "Uyku verimi" kartı.
+- Hareket ya da sağlık kaynaklı gecede **hipnogram** ("Gece boyunca evreler"); Gece sesleri açıksa ses seviyesi kartı.
+- Seri kartı (yeni kazanılan rozet işaretlenir), altında Uyku sağlığı özet kartı (→ `/health`) ve sıradaki enerji zirvesi/düşüşü kartı (→ `/energy`), gecenin hedefine göre öneri ve "Akşam rutinini aç" bağlantısı. Pazar günleri haftalık rapor kartı da çıkar.
 - Boş, yükleniyor ve hata durumları ayrı ekranlarla tasarlandı.
 
 ### Kaydet (`/log`)
 - Yatış ve uyanış saati ±5 dk adımlarla değişir. Toplam süre anında hesaplanır.
 - "Nasıl uyandın?" için 5 seçenek: Bitkin, Yorgun, Normal, Dinç, Harika.
 - 7 etken: Kafein, Alkol, Geç yemek, Egzersiz, Ekran, Stres, Gürültü.
+- **Sabah günlüğü (isteğe bağlı, katlanabilir)**: kaç dakikada uyudun (0–180 dk), kaç kez uyandın (0–10), toplam ne kadar uyanık kaldın (0–240 dk). Girilince toplam uyku (yatakta geçen süre − dalma − uyanık) ve uyku verimi (%) hesaplanır; kalite ve sağlık skoru bu toplam uykuyu kullanır. Hareket kaynaklı gecede alanlar hareketten önceden dolar.
 - **Rüya günlüğü**: en çok 1000 karakterlik serbest not, "Rüya türü" (Normal, Berrak, Kabus, Tekrarlayan; tek seçim) ve "Rüyada ne hissettin?" (6 duygu; çoklu seçim). Hepsi kayıtla saklanır. Notu kaydedilmiş gecede "Rüyanı yorumla" bağlantısı çıkar.
 - Her geceye tek kayıt düşer. Kayıt kimliği gecenin tarihidir (`2026-09-24`), aynı geceyi yeniden kaydetmek üzerine yazar. Kaydedince buton adaçayı yeşiliyle "Kaydedildi" olur.
 
@@ -117,7 +124,9 @@ Tema sistem ayarını izler veya Ayarlar'dan elle seçilir. Koyu tema saf siyah 
 - "Rahatlamana yardım" kartından Uyku sesleri ve 4-7-8 nefes açılır.
 
 ### Uyku modu (`/track`)
-- 300 pt ember halka içinde büyük saat ve geçen süre. Uyku modu açıkken uygulama her açılışta bu ekrana yönlenir.
+- 300 pt ember halka içinde büyük saat ve geçen süre. Uyku modu açıkken uygulama her açılışta bu ekrana yönlenir ve ekran açık kalır (`wakelock_plus`).
+- **Hareket takibi** (varsayılan açık, Ayarlar → Uyku'dan kapatılır): telefon yatağa, yastığın yanına konur; ivmeölçer dakika başına hareket sayısını toplar. "Uyandım"da en az 60 geçerli dakika varsa dakika dakika Uyanık / Hafif / Derin / REM hipnogramı üretilir ve gece "hareketten tahmini" olarak işaretlenir; yoksa süreden tahmine düşülür. Hareket verisi 90 gece saklanır.
+- **Gece sesleri** (premium, isteğe bağlı): mikrofonla yalnız ses seviyesi (dBFS) dakikalık özetlenir, ses kaydedilmez ve dosya saklanmaz. Tabanı aşan dakikalar "ses olayı", düzenli tekrar eden orta şiddetli bölümler "horlama olabilir" diye tahmini işaretlenir. Tanı değildir.
 - **Akıllı alarm (tahmini)**: hafif uykuyu ölçmez. 15 dk dalma süresi ve 90 dk'lık döngüler varsayılarak alarm, uyanış − 30 dk ile uyanış arasındaki penceredeki son döngü sonuna kurulur. Pencereye döngü sonu denk gelmezse pencere sonuna kurulur.
 - "Uyandım" butonu 1,2 sn basılı tutulunca onaylanır. Ekran okuyucular için ayrı bir onay eylemi vardır. Bitince "Günaydın" özeti gösterilir.
 
@@ -131,9 +140,16 @@ Tema sistem ayarını izler veya Ayarlar'dan elle seçilir. Koyu tema saf siyah 
 | Seriler ve rozetler | `/badges` | Hedefe ulaşılan ardışık geceler ve 11 rozet. Rozetler kayıtlardan hesaplanır, cihazda yalnızca "görüldü" listesi tutulur. |
 | Uyku sesleri | `/sounds` | Uyku müziği, Piyano, Uyku döngüsü, Lo-fi. Döngüde çalar. 15 / 30 / 60 dk veya sürekli zamanlayıcı, sonunda 8 sn'de kısılarak durur. iOS'ta arka planda çalar. |
 | 4-7-8 nefes | `/breathe` | 4 sn al, 7 sn tut, 8 sn ver; 4 tur. Bitince rutindeki nefes adımı işaretlenir. Hareket azaltma açıksa daire büyümez. |
+| Enerji planı | `/energy` | Bugünün enerji eğrisi ve saat çizelgesi (premium); Bugün'deki "Sıradaki" kartı ücretsiz. Ayrıntı aşağıda. |
+| Uyku penceresi koçu | `/coach` | 6 haftalık program (premium); Uyku sağlığı ekranından ve Ayarlar → Uyku'dan açılır. Ayrıntı aşağıda. |
 | Bileşen galerisi | `/debug/gallery` | Yalnızca debug derlemesinde. Halka, kontrol, fan, renk ve ölçü sekmeleri. |
 
-> **Evreler tahminidir.** Uygulama evreleri ölçmez; `StageEstimator` süreden 90 dakikalık döngü modeliyle deterministik olarak tahmin eder (derin uyku ilk döngülerde, REM son döngülerde ağır basar). Arayüz bunu açıkça belirtir; tıbbi ölçüm değildir.
+> **Evrelerin kaynağı her gecede yazılıdır.** Öncelik: sağlık uygulaması > hareket > sabah günlüğü > süre.
+> - **Sağlık uygulaması**: giyilebilir cihazın ölçtüğü evreler (Health Connect / Apple Sağlık).
+> - **Hareket**: Uyku modundaki ivmeölçer verisinden `MovementStageEstimator` ile tahmin; ölçüm değildir.
+> - **Süre / sabah günlüğü**: `StageEstimator` toplam uykudan 90 dakikalık döngü modeliyle deterministik tahmin eder (derin uyku ilk döngülerde, REM son döngülerde ağır basar).
+>
+> Hiçbiri tıbbi ölçüm değildir; arayüz bunu açıkça belirtir.
 
 ## Premium, Uyku sağlığı ve Rüya
 
@@ -150,6 +166,10 @@ Bu bölümün kapsamı, formülleri ve kabul kriterleri [`ISKELET.md`](ISKELET.m
 | Uyku sağlığı skoru, borç, düzenlilik, jetlag | Rüya yorumunun tamamı ve genel tema |
 | Uyku sağlığı kontrolü | Sorulu yorumda sembol × cevap bağlantıları ve uyku verisiyle ilişki |
 | Rüya günlüğü, ilk sembolün yorumu, sorulu yorum özeti | Rüya içgörüleri (sık semboller, kabus oranı) |
+| Sabah günlüğü ve uyku verimi | Hipnogramda dakika dakika ayrıntı ve hareket grafiği |
+| Hareket takibi ve temel hipnogram | Enerji planının tamamı |
+| Sağlık uygulamasından içe aktarma | Uyku penceresi koçu |
+| Bugün'deki "Sıradaki" enerji kartı | Gece sesleri |
 | | CSV dışa aktarma |
 
 ### Uyku sağlığı (`/health`, `/health/check`)
@@ -172,6 +192,26 @@ Ayarlar → Veri → **CSV olarak kopyala** (premium). Başlık: `gece,yatis,uya
 ### Hareket
 Yeni ekranlar ana ekranlarla aynı hareket dilini kullanır: kademeli giriş, sayarak gelen skor, alttan büyüyen grafik çubukları, yöne göre kayan adım geçişleri, Premium açılınca rozet kutlaması ve "Rüyanı yorumla" ikonunda yavaş nefes animasyonu (`AppMotion.ambient`). Hareket azaltma açıkken hepsi son değere atlar.
 
+## Ölçüm, enerji ve koç
+
+Kapsam ve kabul kriterleri [`ISKELET.md`](ISKELET.md) içinde F11–F14 olarak tanımlıdır.
+
+### Sağlık uygulamasından içe aktarma
+- Ayarlar → Veri → **Sağlık uygulamasından içe aktar** (ücretsiz; Android'de Health Connect, iOS'ta Apple Sağlık; web'de görünmez). Kurulumun 3. adımında izin de istenebilir.
+- Yalnız **okuma** izni istenir; son 30 gecenin uyku segmentleri okunur. Yatış, uyanış, ölçülen evreler, dalma süresi, uyanma sayısı ve uyanık süre bu segmentlerden çıkarılır. 2 saatten kısa uykular (kestirme) atlanır.
+- Elle, günlükle ya da hareketle kaydedilmiş bir gecenin üzerine yazmadan önce tek seferlik onay istenir; "Hayır" denirse yalnız yeni geceler eklenir. Uyanma hissi, etkenler ve rüya notu korunur.
+- Health Connect yüklü değilse yükleme bağlantısı, izin reddedilirse açıklama gösterilir; uygulama çalışmaya devam eder.
+
+### Enerji planı (`/energy`)
+- İki süreçli model: uyanık kalma baskısı (son gecenin eksiği ve 14 gecelik uyku borcu ile artar) ve uyanış saatine bağlı sirkadiyen ritim. Uyanıştan hedef yatışa 15 dk adımlı 0–100 enerji eğrisi çıkar.
+- Zirve ve düşüş pencereleri, son kafein (hedef yatış − 8 sa), şekerleme (düşüşün başında en çok 20 dk) ve sakinleşme penceresi (yatıştan önceki 2 sa).
+- Dün gecenin kaydı yoksa hedef uyanış ve süre kullanılır ve bu ekranda belirtilir. Her zaman "Bu bir tahmindir" notu görünür.
+
+### Uyku penceresi koçu (`/coach`)
+- 6 haftalık program. Başlangıç penceresi son 7 gecenin ortalama toplam uykusudur (15 dk'ya yuvarlı, 6 saat ile hedef süre arasında); uyanış saati sabit kalır.
+- Her hafta sonunda son 7 gecenin uyku verimine bakılır: %90 ve üstü → +15 dk, %85–89 → aynı, %85 altı → −15 dk. Sabah günlüğü girilmiş gece 5'ten azsa öneri verilmez.
+- Önerilen yatış = uyanış − pencere; ayarları kendiliğinden değiştirmez. "Bu program bir tedavi değildir" uyarısı her zaman görünür.
+
 ## Teknolojiler
 
 | Alan | Kullanılan | Neden |
@@ -187,7 +227,9 @@ Yeni ekranlar ana ekranlarla aynı hareket dilini kullanır: kademeli giriş, sa
 | Font | **Nunito** + **Figtree** (`assets/fonts/`) | Çevrimdışı çalışsın diye uygulamaya gömülü; `google_fonts` kullanılmaz. |
 | Lint | **very_good_analysis** | Katı lint kuralları; `flutter analyze` 0 uyarı. |
 | Test | **flutter_test** (sdk) | Domain, provider, router ve widget testleri `test/` altında. |
-| Sağlık (planlı) | `health` | HealthKit ve Health Connect, mevcut `SleepRepository` arayüzüyle eklenecek. |
+| Sağlık | **health** | Health Connect ve HealthKit'ten yalnız uyku okuma. Ayrı repository değil, içe aktarma kaynağı (`HealthSleepSource`); kayıtlar `SleepRepository`'ye yazılır. |
+| Sensör | **sensors_plus**, **wakelock_plus** | Uyku modunda ivmeölçerden hareket sayımı (~10 Hz) ve ekranı açık tutma. |
+| Ses seviyesi | **record** | Yalnız genlik (dBFS) akışı; ses dosyası yazılmaz. |
 
 **Kod üretimi yok:** `build_runner`, `freezed`, `json_serializable`, `riverpod_generator` ve `gen-l10n` kullanılmaz. Modellerin `copyWith`, `==`, `toJson` / `fromJson` metotları elle yazılır; `flutter run` öncesi ek adım gerekmez.
 
@@ -208,13 +250,15 @@ lib/
     utils/                   # Süre, saat ve ondalık biçimleyiciler
   features/
     sleep_summary/           # Bugün ekranı ve uygulama kabuğu
-    sleep_log/               # SleepEntry, SleepRepository, Kaydet ekranı, kalite sınıflandırıcı
+    sleep_log/               # SleepEntry, SleepRepository, Kaydet + sabah günlüğü, kalite, sağlık içe aktarma, hareketten evre
     trends/  sleep_quality/  insights/  weekly_report/  streaks/
-    track_sleep/             # Uyku modu, akıllı alarm planı
+    track_sleep/             # Uyku modu, akıllı alarm, hareket kaydı, gece sesleri, hipnogram kartı
     routine/  sounds/  chronotype/  onboarding/  settings/
     premium/                 # Entitlement, PremiumGate, /premium
     health/                  # Uyku sağlığı skoru, borç, SRI, jetlag, öz-kontrol
     dreams/                  # Rüya sekmesi, sembol sözlüğü, sorulu yorum, içgörüler
+    energy/                  # Enerji planı (iki süreçli model)
+    coach/                   # Uyku penceresi koçu (6 hafta)
   debug/                     # Bileşen galerisi
 ```
 
@@ -223,12 +267,13 @@ flowchart LR
   UI["presentation<br/>ekranlar + Notifier'lar"] -->|ref.watch| P["Riverpod provider'ları"]
   P --> R["domain<br/>abstract SleepRepository"]
   R -.uygular.-> L["data<br/>LocalSleepRepository<br/>(shared_preferences)"]
-  R -.ileride.-> H["HealthSleepRepository<br/>(HealthKit / Health Connect)"]
-  P --> D["domain hesapları<br/>StageEstimator · QualityClassifier<br/>TrendAggregator · AlarmPlan · Streaks<br/>HealthSnapshot · readDream · inferDream"]
+  S["HealthSleepSource<br/>(Health Connect / HealthKit)"] -.içe aktarma.-> P
+  M["MovementRecorder · SoundLevelRecorder<br/>(sensors_plus / record)"] -.Uyku modu.-> P
+  P --> D["domain hesapları<br/>StageEstimator · QualityClassifier<br/>TrendAggregator · AlarmPlan · Streaks<br/>HealthSnapshot · readDream · inferDream<br/>MovementStageEstimator · EnergyCurve · CoachPlan"]
 ```
 
 - **domain**: değişmez modeller, saf hesaplama sınıfları ve `abstract interface class` repository'ler.
-- **data**: `shared_preferences` üstünde yerel uygulamalar. Sağlık entegrasyonu aynı arayüzle eklenip provider override ile değiştirilecek.
+- **data**: `shared_preferences` üstünde yerel uygulamalar. Sağlık uygulaması, sensör ve mikrofon kaynakları arayüz arkasındadır; `main.dart` gerçeklerini override eder, web ve testlerde no-op ya da sahte sürümler kullanılır.
 - **presentation**: ekranlar, ekrana özel widget'lar ve Riverpod `Notifier`'ları. UI repository'ye doğrudan dokunmaz, yalnızca provider okur.
 - Zaman `clockProvider` üzerinden okunur. Böylece "bugün", "dün gece" gibi hesaplar tek kaynaktan gelir.
 
@@ -264,7 +309,7 @@ Ayrıntılı kurallar [`CLAUDE.md`](CLAUDE.md), görsel referans `Uyku sağlığ
 
 ## Kurulum ve çalıştırma
 
-Gereksinimler: Flutter stable (Dart `^3.9.2`), iOS için Xcode (iOS 13+), Android için Android SDK.
+Gereksinimler: Flutter stable (Dart `^3.9.2`), iOS için Xcode (dağıtım hedefi **iOS 15.0**; HealthKit yetkisi `ios/Runner/Runner.entitlements`), Android için Android SDK (**minSdk 26**, Health Connect gereği).
 
 ```sh
 flutter pub get
@@ -272,7 +317,7 @@ flutter run                  # bağlı cihaz veya simülatör
 flutter run -d chrome        # web (bildirimler web'de devre dışı)
 ```
 
-İlk açılışta 3 adımlı Kurulum gelir, ardından Bugün ekranı açılır. Grafiklerin dolması için birkaç gece kaydet ya da debug derlemede **Ayarlar → Veri → Örnek verilerle doldur** ile son 60 geceyi örnek kayıtlarla doldur (aynı gecelerin üzerine yazar). Premium yüzeyleri görmek için debug derlemede `/premium` ekranındaki "Premium'u dene (geliştirici)" butonunu kullan.
+İlk açılışta 3 adımlı Kurulum gelir, ardından Bugün ekranı açılır. Grafiklerin dolması için birkaç gece kaydet ya da debug derlemede **Ayarlar → Veri → Örnek verilerle doldur** ile son 60 geceyi örnek kayıtlarla doldur (aynı gecelerin üzerine yazar; son 10 gece hipnogram görünsün diye sentetik hareket verisi alır). Premium yüzeyleri görmek için debug derlemede `/premium` ekranındaki "Premium'u dene (geliştirici)" butonunu kullan.
 
 Web derlemesini çevrimdışı ortamda sunmak için CanvasKit'i yerel paketle:
 
@@ -299,7 +344,7 @@ grep -rnE "Text\('[^']" lib/features                # boş olmalı
 
 - Tek doğruluk kaynağı [`CLAUDE.md`](CLAUDE.md): tokenlar, bileşenler, ekranlar ve yasaklar orada.
 - Premium dalgasının kapsamı ve kabul kriterleri [`ISKELET.md`](ISKELET.md), ajan rolleri (Geliştirici / Testçi / Raportör) [`AGENT.md`](AGENT.md), geliştirme raporu [`docs/RAPOR.md`](docs/RAPOR.md).
-- Sağlık ve rüya metinleri tanı koymaz, hastalık adı vermez, tedavi önermez.
+- Sağlık, koç, gece sesleri ve rüya metinleri tanı koymaz, hastalık adı vermez, tedavi önermez; tahminler "tahmini / olabilir" diliyle sunulur.
 - Kullanıcıya görünen her metin `lib/core/strings/app_strings.dart` içindedir.
 - Commit mesajları `feat(summary): …`, `fix(theme): …` biçimindedir.
 - Fontlar SIL Open Font License altındadır (`assets/fonts/OFL-*.txt`).
